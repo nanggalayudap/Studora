@@ -95,15 +95,15 @@ Empat modul utama:
 - [x] Jalankan `laravel/pint` dan `npm run build` (perbaiki urutan plugin `@tailwindcss/vite` pada Vite 8)
 - [x] Update dokumentasi (`README.md` setup lokal & `IMPLEMENTATION_PLAN.md` progres)
 
-### Fase 2 — Academic Management & Tasks
-- [ ] Migrations & Models: `semesters`, `courses`, `class_schedules`, `grade_scales`, `grade_scale_items`, `academic_grades`, `tasks`, `task_subtasks`
-- [ ] Service layer: `GpaCalculatorService`, `ScheduleConflictService`, `AcademicSummaryService`
-- [ ] CRUD Semester (hanya 1 aktif, arsip), Mata Kuliah, Jadwal Kuliah (mingguan & agenda + deteksi bentrok)
-- [ ] Konfigurasi skala nilai & input nilai akademik (draft vs final) + kalkulasi IPS/IPK
-- [ ] Target IPK & simulasi estimasi
-- [ ] Task & Subtasks (list/kanban, filter, penanda overdue)
-- [ ] Integrasi widget Academic & Tasks ke Dashboard
-- [ ] Unit & Feature tests lengkap untuk seluruh rumus & validasi
+### Fase 2 — Academic Management & Tasks *(Selesai & Teruji)*
+- [x] Migrations & Models: `semesters`, `courses`, `class_schedules`, `grade_scales`, `grade_scale_items`, `academic_grades`, `tasks`, `task_subtasks`
+- [x] Service layer: `GpaCalculatorService`, `ScheduleConflictService`, `AcademicSummaryService`
+- [x] CRUD Semester (hanya 1 aktif, arsip), Mata Kuliah (filter, pencarian, detail), Jadwal Kuliah (mingguan & agenda + deteksi bentrok)
+- [x] Konfigurasi skala nilai (`GradeScaleSeeder` + manajemen skala di UI) & input nilai akademik (draft vs final) + kalkulasi IPS/IPK deterministik
+- [x] Target IPK & simulasi estimasi (`GpaTargetController` + Livewire `GpaSimulator`)
+- [x] Task & Subtasks (list/kanban, filter status/prioritas/deadline, pencarian, penanda overdue, checklist subtasks)
+- [x] Integrasi widget Academic & Tasks ke Dashboard dan Overview Akademik
+- [x] Unit & Feature tests lengkap untuk seluruh rumus, konflik jadwal, CRUD, dan validasi
 
 ### Fase 3 — Practicum Management
 - [ ] Migrations & Models: `practicum_periods`, `practicum_subjects`, `practicum_classes`, `practicants`, `enrollments`, `modules`, `assessments`, `assessment_scores`, `grade_change_logs`

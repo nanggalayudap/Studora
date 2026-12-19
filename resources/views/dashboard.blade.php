@@ -5,6 +5,10 @@
             :subtitle="$todayFormatted . ' — Ringkasan aktivitas akademik, praktikum, dan produktivitas pribadi.'"
         >
             <x-slot name="actions">
+                <a href="{{ route('tasks.index') }}"
+                   class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-500">
+                    Kelola Tasks
+                </a>
                 <a href="{{ route('settings.index') }}"
                    class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
                     Pengaturan
@@ -17,8 +21,8 @@
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <x-ui.stat-card
             label="Semester Aktif"
-            value="Belum diatur"
-            hint="Total SKS: 0 SKS"
+            :value="$summary['active_semester']?->name ?? 'Belum diatur'"
+            :hint="'Total SKS: ' . $summary['active_semester_credits'] . ' SKS'"
             :href="route('academic.semesters')"
             tone="indigo"
         >
@@ -31,8 +35,8 @@
 
         <x-ui.stat-card
             label="IPS / IPK Terakhir"
-            value="-"
-            hint="Menunggu nilai final akademik"
+            :value="($summary['latest_ips'] !== null ? number_format($summary['latest_ips'], 2) : '-') . ' / ' . ($summary['cumulative_ipk'] !== null ? number_format($summary['cumulative_ipk'], 2) : '-')"
+            :hint="$summary['counted_credits'] > 0 ? $summary['counted_credits'] . ' SKS terhitung final' : 'Menunggu nilai final akademik'"
             :href="route('academic.grades')"
             tone="emerald"
         >
@@ -59,8 +63,8 @@
 
         <x-ui.stat-card
             label="Tugas Mendekati Deadline"
-            value="0"
-            hint="0 overdue"
+            :value="(string) $summary['due_soon_tasks_count']"
+            :hint="$summary['overdue_tasks_count'] . ' overdue'"
             :href="route('tasks.index')"
             tone="rose"
         >
@@ -84,7 +88,7 @@
                         @endunless
                     </div>
                     <p class="text-sm text-slate-700 dark:text-slate-300">
-                        Briefing otomatis akan tersedia setelah integrasi OpenRouter diaktifkan pada Fase 5 dan data akademik atau praktikum mulai terisi.
+                        Briefing otomatis akan tersedia setelah integrasi OpenRouter diaktifkan pada Fase 5.
                     </p>
                 </div>
                 <a href="{{ route('ai.index') }}" class="shrink-0 text-xs font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">
@@ -110,12 +114,31 @@
                     </a>
                 </div>
 
-                <x-ui.empty-state
-                    title="Belum ada jadwal kuliah hari ini"
-                    description="Tambahkan semester aktif, mata kuliah, dan jadwal kuliah pada modul Academic (Fase 2) untuk melihat jadwal harian di sini."
-                    actionLabel="Lihat Jadwal Kuliah"
-                    :actionHref="route('academic.schedules')"
-                />
+                @if ($summary['today_schedules']->isEmpty())
+                    <x-ui.empty-state
+                        title="Tidak ada jadwal kuliah hari ini"
+                        description="Pastikan semester aktif telah dipilih dan jadwal kuliah mingguan sudah ditambahkan."
+                        actionLabel="Lihat Jadwal Kuliah"
+                        :actionHref="route('academic.schedules')"
+                    />
+                @else
+                    <div class="space-y-2.5">
+                        @foreach ($summary['today_schedules'] as $sch)
+                            <div class="flex items-center justify-between rounded-lg border border-slate-200/80 bg-slate-50/70 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/40">
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ $sch->course->name }}</p>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                                        {{ $sch->room ? 'Ruang: ' . $sch->room : 'Ruang belum diisi' }}
+                                        @if ($sch->course->lecturer)
+                                            &bull; {{ $sch->course->lecturer }}
+                                        @endif
+                                    </p>
+                                </div>
+                                <x-ui.badge variant="primary">{{ $sch->formattedTimeRange() }}</x-ui.badge>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
             </x-ui.card>
 
             {{-- Tugas Mendekati Deadline & Overdue --}}
@@ -130,12 +153,47 @@
                     </a>
                 </div>
 
-                <x-ui.empty-state
-                    title="Belum ada tugas tercatat"
-                    description="Belum ada deadline mendesak maupun tugas yang melewati batas waktu."
-                    actionLabel="Buka Modul Tasks"
-                    :actionHref="route('tasks.index')"
-                />
+                @if ($summary['upcoming_tasks']->isEmpty())
+                    <x-ui.empty-state
+                        title="Belum ada tugas aktif"
+                        description="Belum ada deadline mendesak maupun tugas yang melewati batas waktu."
+                        actionLabel="Buka Modul Tasks"
+                        :actionHref="route('tasks.index')"
+                    />
+                @else
+                    <div class="space-y-2.5">
+                        @foreach ($summary['upcoming_tasks'] as $task)
+                            <div class="flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between {{ $task->isOverdue() ? 'border-rose-300 bg-rose-50/50 dark:border-rose-900 dark:bg-rose-950/20' : 'border-slate-200/80 dark:border-slate-800' }}">
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="text-sm font-semibold text-slate-900 dark:text-white">{{ $task->title }}</span>
+                                        @if ($task->isOverdue())
+                                            <x-ui.badge variant="danger">Overdue</x-ui.badge>
+                                        @endif
+                                        <x-ui.badge :variant="match($task->priority) { 'urgent' => 'danger', 'high' => 'warning', default => 'neutral' }">
+                                            {{ $task->priorityLabel() }}
+                                        </x-ui.badge>
+                                    </div>
+                                    <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                                        {{ $task->course?->name ?? ($task->category ?? 'Umum') }}
+                                        @if ($task->due_at)
+                                            &bull; Deadline: {{ \App\Support\Formatters::dateTime($task->due_at) }}
+                                        @endif
+                                    </p>
+                                </div>
+
+                                <form method="POST" action="{{ route('tasks.status', $task) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="hidden" name="status" value="done">
+                                    <button type="submit" class="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300">
+                                        Selesai
+                                    </button>
+                                </form>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
             </x-ui.card>
 
             {{-- Ringkasan Praktikum Aktif & Penilaian Belum Lengkap --}}
@@ -170,19 +228,23 @@
                 <dl class="space-y-3 text-sm">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-2 dark:border-slate-800">
                         <dt class="text-slate-500 dark:text-slate-400">Semester Aktif</dt>
-                        <dd class="font-medium text-slate-900 dark:text-slate-100">-</dd>
+                        <dd class="font-medium text-slate-900 dark:text-slate-100">{{ $summary['active_semester']?->name ?? '-' }}</dd>
                     </div>
                     <div class="flex items-center justify-between border-b border-slate-100 pb-2 dark:border-slate-800">
-                        <dt class="text-slate-500 dark:text-slate-400">Total SKS</dt>
-                        <dd class="font-medium tabular-nums text-slate-900 dark:text-slate-100">0</dd>
+                        <dt class="text-slate-500 dark:text-slate-400">SKS Semester Aktif</dt>
+                        <dd class="font-medium tabular-nums text-slate-900 dark:text-slate-100">{{ $summary['active_semester_credits'] }}</dd>
                     </div>
                     <div class="flex items-center justify-between border-b border-slate-100 pb-2 dark:border-slate-800">
                         <dt class="text-slate-500 dark:text-slate-400">IPS Terakhir</dt>
-                        <dd class="font-medium tabular-nums text-slate-900 dark:text-slate-100">-</dd>
+                        <dd class="font-medium tabular-nums text-slate-900 dark:text-slate-100">
+                            {{ $summary['latest_ips'] !== null ? number_format($summary['latest_ips'], 2) : '-' }}
+                        </dd>
                     </div>
                     <div class="flex items-center justify-between">
                         <dt class="text-slate-500 dark:text-slate-400">IPK Kumulatif</dt>
-                        <dd class="font-semibold tabular-nums text-indigo-600 dark:text-indigo-400">-</dd>
+                        <dd class="font-semibold tabular-nums text-indigo-600 dark:text-indigo-400">
+                            {{ $summary['cumulative_ipk'] !== null ? number_format($summary['cumulative_ipk'], 2) : '-' }}
+                        </dd>
                     </div>
                 </dl>
             </x-ui.card>
