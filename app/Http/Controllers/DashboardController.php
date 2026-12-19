@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ActivityLog;
+use App\Models\AppSetting;
+use App\Support\Formatters;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\View\View;
+
+class DashboardController extends Controller
+{
+    /**
+     * Display the primary Studora dashboard.
+     */
+    public function __invoke(Request $request): View
+    {
+        $aiEnabled = (bool) AppSetting::getValue('ai_enabled', false);
+        $openRouterConfigured = filled(config('services.openrouter.api_key'));
+
+        $recentActivities = Schema::hasTable('activity_logs')
+            ? ActivityLog::query()->latest('created_at')->limit(6)->get()
+            : collect();
+
+        return view('dashboard', [
+            'user' => $request->user(),
+            'greeting' => Formatters::greeting(),
+            'todayFormatted' => Formatters::fullDate(),
+            'aiEnabled' => $aiEnabled,
+            'openRouterConfigured' => $openRouterConfigured,
+            'recentActivities' => $recentActivities,
+        ]);
+    }
+}
