@@ -8,13 +8,13 @@
                 @if ($overdueCount > 0)
                     <x-ui.badge variant="danger">{{ $overdueCount }} Overdue</x-ui.badge>
                 @endif
-                <div class="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-800">
+                <div class="inline-flex rounded-md border border-line bg-surface p-0.5">
                     <a href="{{ route('tasks.index', array_merge(request()->query(), ['view' => 'list'])) }}"
-                       class="rounded-md px-3 py-1.5 text-xs font-semibold transition {{ $viewMode === 'list' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300' }}">
+                       class="rounded px-2.5 py-1 text-xs font-medium transition-colors {{ $viewMode === 'list' ? 'bg-accent text-white dark:text-[#111315]' : 'text-secondary hover:text-ink' }}">
                         List
                     </a>
                     <a href="{{ route('tasks.index', array_merge(request()->query(), ['view' => 'kanban'])) }}"
-                       class="rounded-md px-3 py-1.5 text-xs font-semibold transition {{ $viewMode === 'kanban' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300' }}">
+                       class="rounded px-2.5 py-1 text-xs font-medium transition-colors {{ $viewMode === 'kanban' ? 'bg-accent text-white dark:text-[#111315]' : 'text-secondary hover:text-ink' }}">
                         Kanban
                     </a>
                 </div>
@@ -39,7 +39,7 @@
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {{-- Form Tambah Task --}}
         <x-ui.card>
-            <h2 class="text-base font-semibold text-slate-900 dark:text-white">Tambah Task Baru</h2>
+            <h2 class="text-sm font-semibold text-ink">Tambah Task Baru</h2>
             <form method="POST" action="{{ route('tasks.store') }}" class="mt-4 space-y-3.5">
                 @csrf
                 <input type="hidden" name="view" value="{{ $viewMode }}">
@@ -52,7 +52,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <x-input-label for="category" value="Kategori" />
-                        <select id="category" name="category" class="mt-1 block w-full rounded-lg border-slate-300 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200">
+                        <select id="category" name="category" class="mt-1 block h-9 w-full">
                             <option value="">Umum</option>
                             @foreach ($categoryOptions as $cat)
                                 <option value="{{ $cat }}" @selected(old('category') === $cat)>{{ $cat }}</option>
@@ -61,7 +61,7 @@
                     </div>
                     <div>
                         <x-input-label for="priority" value="Prioritas" />
-                        <select id="priority" name="priority" class="mt-1 block w-full rounded-lg border-slate-300 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200">
+                        <select id="priority" name="priority" class="mt-1 block h-9 w-full">
                             @foreach ($priorityOptions as $pKey => $pLabel)
                                 <option value="{{ $pKey }}" @selected(old('priority', 'medium') === $pKey)>{{ $pLabel }}</option>
                             @endforeach
@@ -71,7 +71,7 @@
 
                 <div>
                     <x-input-label for="course_id" value="Mata Kuliah Terkait (Opsional)" />
-                    <select id="course_id" name="course_id" class="mt-1 block w-full rounded-lg border-slate-300 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200">
+                    <select id="course_id" name="course_id" class="mt-1 block h-9 w-full">
                         <option value="">Tidak terkait mata kuliah</option>
                         @foreach ($courses as $course)
                             <option value="{{ $course->id }}" @selected((int) old('course_id') === $course->id)>
@@ -83,12 +83,12 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <x-input-label for="due_at" value="Deadline (Opsional)" />
+                        <x-input-label for="due_at" value="Deadline" />
                         <x-text-input id="due_at" name="due_at" type="datetime-local" class="mt-1 block w-full" :value="old('due_at')" />
                     </div>
                     <div>
                         <x-input-label for="status" value="Status" />
-                        <select id="status" name="status" class="mt-1 block w-full rounded-lg border-slate-300 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200">
+                        <select id="status" name="status" class="mt-1 block h-9 w-full">
                             @foreach ($statusOptions as $sKey => $sLabel)
                                 <option value="{{ $sKey }}" @selected(old('status', 'todo') === $sKey)>{{ $sLabel }}</option>
                             @endforeach
@@ -97,48 +97,46 @@
                 </div>
 
                 <div>
-                    <x-input-label for="description" value="Deskripsi / Catatan (Opsional)" />
-                    <textarea id="description" name="description" rows="2" class="mt-1 block w-full rounded-lg border-slate-300 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200">{{ old('description') }}</textarea>
+                    <x-input-label for="description" value="Deskripsi / Catatan" />
+                    <textarea id="description" name="description" rows="2" class="mt-1 block w-full">{{ old('description') }}</textarea>
                 </div>
 
                 <div>
-                    <x-input-label for="subtasks_text" value="Subtasks / Checklist (Opsional, 1 baris = 1 item)" />
-                    <textarea id="subtasks_text" name="subtasks_text" rows="3" placeholder="Baca modul 3&#10;Buat ERD&#10;Export PDF" class="mt-1 block w-full rounded-lg border-slate-300 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200">{{ old('subtasks_text') }}</textarea>
+                    <x-input-label for="subtasks_text" value="Subtasks (1 baris = 1 item)" />
+                    <textarea id="subtasks_text" name="subtasks_text" rows="3" placeholder="Baca modul 3&#10;Buat ERD&#10;Export PDF" class="mt-1 block w-full">{{ old('subtasks_text') }}</textarea>
                 </div>
 
-                <button type="submit" class="w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">
-                    Simpan Task
-                </button>
+                <x-primary-button class="w-full">Simpan Task</x-primary-button>
             </form>
         </x-ui.card>
 
         {{-- Filter & Daftar Tasks --}}
-        <div class="lg:col-span-2 space-y-4">
+        <div class="space-y-4 lg:col-span-2">
             <x-ui.card padding="p-4">
                 <form method="GET" action="{{ route('tasks.index') }}" class="grid grid-cols-1 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
                     <input type="hidden" name="view" value="{{ $viewMode }}">
                     <x-text-input name="q" type="search" :value="$filters['q']" placeholder="Cari task..." class="sm:col-span-2" />
-                    <select name="status" class="rounded-lg border-slate-300 text-xs dark:border-slate-700 dark:bg-slate-950">
+                    <select name="status" class="h-9 text-xs">
                         <option value="">Semua Status</option>
                         @foreach ($statusOptions as $sKey => $sLabel)
                             <option value="{{ $sKey }}" @selected($filters['status'] === $sKey)>{{ $sLabel }}</option>
                         @endforeach
                     </select>
-                    <select name="priority" class="rounded-lg border-slate-300 text-xs dark:border-slate-700 dark:bg-slate-950">
+                    <select name="priority" class="h-9 text-xs">
                         <option value="">Semua Prioritas</option>
                         @foreach ($priorityOptions as $pKey => $pLabel)
                             <option value="{{ $pKey }}" @selected($filters['priority'] === $pKey)>{{ $pLabel }}</option>
                         @endforeach
                     </select>
-                    <select name="deadline" class="rounded-lg border-slate-300 text-xs dark:border-slate-700 dark:bg-slate-950">
+                    <select name="deadline" class="h-9 text-xs">
                         <option value="">Semua Deadline</option>
                         <option value="overdue" @selected($filters['deadline'] === 'overdue')>Terlambat (Overdue)</option>
                         <option value="today" @selected($filters['deadline'] === 'today')>Hari Ini</option>
                         <option value="upcoming" @selected($filters['deadline'] === 'upcoming')>7 Hari Ke Depan</option>
                     </select>
                     <div class="flex gap-1.5">
-                        <button type="submit" class="flex-1 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-700 dark:bg-indigo-600">Filter</button>
-                        <a href="{{ route('tasks.index', ['view' => $viewMode]) }}" class="rounded-lg border border-slate-200 px-2.5 py-2 text-xs text-slate-600 dark:border-slate-700 dark:text-slate-300">Reset</a>
+                        <x-primary-button class="flex-1 text-xs">Filter</x-primary-button>
+                        <a href="{{ route('tasks.index', ['view' => $viewMode]) }}" class="inline-flex h-9 items-center rounded-md border border-line bg-surface px-2.5 text-xs text-secondary hover:bg-subtle hover:text-ink">Reset</a>
                     </div>
                 </form>
             </x-ui.card>
@@ -154,88 +152,90 @@
                 <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     @foreach ($statusOptions as $sKey => $sLabel)
                         @php $colTasks = $tasksByStatus->get($sKey, collect()); @endphp
-                        <x-ui.card padding="p-4">
-                            <div class="mb-3 flex items-center justify-between border-b border-slate-100 pb-2 dark:border-slate-800">
-                                <h3 class="text-sm font-semibold text-slate-900 dark:text-white">{{ $sLabel }}</h3>
-                                <x-ui.badge variant="neutral">{{ $colTasks->count() }}</x-ui.badge>
+                        <x-ui.card padding="p-0">
+                            <div class="flex items-center justify-between border-b border-line px-4 py-3">
+                                <h3 class="text-xs font-semibold uppercase tracking-wider text-ink">{{ $sLabel }}</h3>
+                                <span class="text-xs tabular-nums text-muted">{{ $colTasks->count() }}</span>
                             </div>
-                            @if ($colTasks->isEmpty())
-                                <p class="py-4 text-center text-xs text-slate-400">Kosong</p>
-                            @else
-                                <div class="space-y-3">
-                                    @foreach ($colTasks as $task)
-                                        <div class="rounded-lg border p-3 {{ $task->isOverdue() ? 'border-rose-300 bg-rose-50/50 dark:border-rose-900 dark:bg-rose-950/20' : 'border-slate-200/80 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-800/40' }}">
-                                            <div class="flex items-start justify-between gap-2">
-                                                <p class="text-sm font-semibold text-slate-900 dark:text-white">{{ $task->title }}</p>
-                                                <x-ui.badge :variant="match($task->priority) { 'urgent' => 'danger', 'high' => 'warning', 'medium' => 'primary', default => 'neutral' }">
-                                                    {{ $task->priorityLabel() }}
-                                                </x-ui.badge>
+                            <div class="p-4">
+                                @if ($colTasks->isEmpty())
+                                    <p class="py-3 text-center text-xs text-muted">Kosong</p>
+                                @else
+                                    <div class="divide-y divide-line">
+                                        @foreach ($colTasks as $task)
+                                            <div class="py-3 first:pt-0 last:pb-0 {{ $task->isOverdue() ? 'border-l-2 border-l-danger pl-3' : '' }}">
+                                                <div class="flex items-start justify-between gap-2">
+                                                    <p class="text-sm font-medium text-ink">{{ $task->title }}</p>
+                                                    <x-ui.badge :variant="match($task->priority) { 'urgent' => 'danger', 'high' => 'warning', 'medium' => 'primary', default => 'neutral' }">
+                                                        {{ $task->priorityLabel() }}
+                                                    </x-ui.badge>
+                                                </div>
+                                                @if ($task->due_at)
+                                                    <p class="mt-1 text-xs tabular-nums {{ $task->isOverdue() ? 'font-medium text-danger' : 'text-secondary' }}">
+                                                        Deadline: {{ \App\Support\Formatters::dateTime($task->due_at) }}
+                                                        @if ($task->isOverdue()) (Overdue) @endif
+                                                    </p>
+                                                @endif
+                                                <form method="POST" action="{{ route('tasks.status', $task) }}" class="mt-2">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <select name="status" onchange="this.form.submit()" class="h-8 w-full text-xs">
+                                                        @foreach ($statusOptions as $optKey => $optLabel)
+                                                            <option value="{{ $optKey }}" @selected($task->status === $optKey)>{{ $optLabel }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                </form>
                                             </div>
-                                            @if ($task->due_at)
-                                                <p class="mt-1 text-xs {{ $task->isOverdue() ? 'font-semibold text-rose-600 dark:text-rose-400' : 'text-slate-500' }}">
-                                                    Deadline: {{ \App\Support\Formatters::dateTime($task->due_at) }}
-                                                    @if ($task->isOverdue()) (Overdue) @endif
-                                                </p>
-                                            @endif
-                                            <form method="POST" action="{{ route('tasks.status', $task) }}" class="mt-2.5 flex items-center gap-2">
-                                                @csrf
-                                                @method('PATCH')
-                                                <select name="status" onchange="this.form.submit()" class="w-full rounded border-slate-300 text-xs dark:border-slate-700 dark:bg-slate-950">
-                                                    @foreach ($statusOptions as $optKey => $optLabel)
-                                                        <option value="{{ $optKey }}" @selected($task->status === $optKey)>{{ $optLabel }}</option>
-                                                    @endforeach
-                                                </select>
-                                            </form>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            @endif
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
                         </x-ui.card>
                     @endforeach
                 </div>
             @else
-                <div class="space-y-3">
+                <div class="divide-y divide-line rounded-lg border border-line bg-surface">
                     @foreach ($tasks as $task)
                         @php
                             $completedSubtasks = $task->subtasks->where('is_completed', true)->count();
                             $totalSubtasks = $task->subtasks->count();
                         @endphp
-                        <x-ui.card x-data="{ openSubtasks: false }">
+                        <div x-data="{ openSubtasks: false }" class="p-4 sm:p-5 {{ $task->isOverdue() ? 'border-l-2 border-l-danger' : '' }}">
                             <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                <div class="space-y-1.5">
+                                <div class="space-y-1">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <h3 class="text-base font-semibold {{ $task->status === 'done' ? 'line-through text-slate-400' : 'text-slate-900 dark:text-white' }}">
+                                        <h3 class="text-sm font-semibold {{ $task->status === 'done' ? 'line-through text-muted' : 'text-ink' }}">
                                             {{ $task->title }}
                                         </h3>
-                                        <x-ui.badge :variant="match($task->priority) { 'urgent' => 'danger', 'high' => 'warning', 'medium' => 'primary', default => 'neutral' }">
-                                            {{ $task->priorityLabel() }}
-                                        </x-ui.badge>
-                                        <x-ui.badge :variant="$task->status === 'done' ? 'success' : ($task->status === 'in_progress' ? 'primary' : 'neutral')">
-                                            {{ $task->statusLabel() }}
-                                        </x-ui.badge>
                                         @if ($task->isOverdue())
                                             <x-ui.badge variant="danger">Overdue</x-ui.badge>
+                                        @endif
+                                        @if (in_array($task->priority, ['urgent', 'high'], true))
+                                            <x-ui.badge :variant="$task->priority === 'urgent' ? 'danger' : 'warning'">
+                                                {{ $task->priorityLabel() }}
+                                            </x-ui.badge>
                                         @endif
                                     </div>
 
                                     @if ($task->description)
-                                        <p class="text-xs text-slate-600 dark:text-slate-400">{{ $task->description }}</p>
+                                        <p class="text-xs text-secondary">{{ $task->description }}</p>
                                     @endif
 
-                                    <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+                                    <div class="flex flex-wrap items-center gap-3 text-xs text-secondary">
+                                        <span>{{ $task->statusLabel() }}</span>
                                         @if ($task->category)
-                                            <span>Kategori: <strong>{{ $task->category }}</strong></span>
+                                            <span>&bull; {{ $task->category }}</span>
                                         @endif
                                         @if ($task->course)
-                                            <span>MK: <strong>{{ $task->course->name }}</strong></span>
+                                            <span>&bull; {{ $task->course->name }}</span>
                                         @endif
                                         @if ($task->due_at)
-                                            <span class="{{ $task->isOverdue() ? 'font-semibold text-rose-600 dark:text-rose-400' : '' }}">
-                                                Deadline: {{ \App\Support\Formatters::dateTime($task->due_at) }}
+                                            <span class="tabular-nums {{ $task->isOverdue() ? 'font-medium text-danger' : '' }}">
+                                                &bull; Deadline: {{ \App\Support\Formatters::dateTime($task->due_at) }}
                                             </span>
                                         @endif
                                         @if ($totalSubtasks > 0)
-                                            <span>Checklist: <strong>{{ $completedSubtasks }}/{{ $totalSubtasks }}</strong></span>
+                                            <span class="tabular-nums">&bull; Checklist: {{ $completedSubtasks }}/{{ $totalSubtasks }}</span>
                                         @endif
                                     </div>
                                 </div>
@@ -244,39 +244,39 @@
                                     <form method="POST" action="{{ route('tasks.status', $task) }}">
                                         @csrf
                                         @method('PATCH')
-                                        <select name="status" onchange="this.form.submit()" class="rounded-lg border-slate-300 text-xs dark:border-slate-700 dark:bg-slate-950">
+                                        <select name="status" onchange="this.form.submit()" class="h-7 text-xs">
                                             @foreach ($statusOptions as $optKey => $optLabel)
                                                 <option value="{{ $optKey }}" @selected($task->status === $optKey)>{{ $optLabel }}</option>
                                             @endforeach
                                         </select>
                                     </form>
-                                    <button type="button" @click="openSubtasks = !openSubtasks" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300">
+                                    <button type="button" @click="openSubtasks = !openSubtasks" class="inline-flex h-7 items-center rounded-md border border-line bg-surface px-2.5 text-xs font-medium text-ink hover:bg-subtle">
                                         Subtasks ({{ $totalSubtasks }})
                                     </button>
                                     <form method="POST" action="{{ route('tasks.destroy', $task) }}" onsubmit="return confirm('Hapus task ini?');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-400">
+                                        <button type="submit" class="inline-flex h-7 items-center rounded-md border border-line bg-surface px-2.5 text-xs font-medium text-danger hover:bg-danger-soft">
                                             Hapus
                                         </button>
                                     </form>
                                 </div>
                             </div>
 
-                            <div x-show="openSubtasks" x-cloak class="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800">
+                            <div x-show="openSubtasks" x-cloak class="mt-3.5 border-t border-line pt-3">
                                 <ul class="space-y-2">
                                     @foreach ($task->subtasks as $subtask)
                                         <li class="flex items-center justify-between gap-2 text-xs">
                                             <form method="POST" action="{{ route('subtasks.toggle', $subtask) }}" class="flex items-center gap-2">
                                                 @csrf
                                                 @method('PATCH')
-                                                <input type="checkbox" onchange="this.form.submit()" class="rounded border-slate-300 text-indigo-600" @checked($subtask->is_completed)>
-                                                <span class="{{ $subtask->is_completed ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-200' }}">{{ $subtask->title }}</span>
+                                                <input type="checkbox" onchange="this.form.submit()" class="rounded border-line bg-surface text-accent focus:ring-accent" @checked($subtask->is_completed)>
+                                                <span class="{{ $subtask->is_completed ? 'line-through text-muted' : 'text-ink' }}">{{ $subtask->title }}</span>
                                             </form>
                                             <form method="POST" action="{{ route('subtasks.destroy', $subtask) }}">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="text-rose-500 hover:underline">Hapus</button>
+                                                <button type="submit" class="text-danger hover:underline">Hapus</button>
                                             </form>
                                         </li>
                                     @endforeach
@@ -284,11 +284,11 @@
 
                                 <form method="POST" action="{{ route('tasks.subtasks.store', $task) }}" class="mt-3 flex gap-2">
                                     @csrf
-                                    <x-text-input name="title" type="text" class="flex-1 text-xs" placeholder="Tambah subtask baru..." required />
-                                    <button type="submit" class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white dark:bg-indigo-600">Tambah</button>
+                                    <x-text-input name="title" type="text" class="h-8 flex-1 text-xs" placeholder="Tambah subtask baru..." required />
+                                    <x-primary-button class="h-8 px-3 text-xs">Tambah</x-primary-button>
                                 </form>
                             </div>
-                        </x-ui.card>
+                        </div>
                     @endforeach
                 </div>
             @endif

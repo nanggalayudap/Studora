@@ -1,8 +1,8 @@
 <x-guest-layout>
-    <div class="mb-6">
-        <h1 class="text-lg font-bold text-slate-900 dark:text-white">Masuk ke Studora</h1>
-        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Gunakan email atau username pemilik untuk mengakses dashboard pribadi Anda.
+    <div class="mb-5">
+        <h1 class="text-base font-semibold text-ink">Masuk ke Studora</h1>
+        <p class="mt-1 text-xs leading-relaxed text-secondary">
+            Gunakan email atau username pemilik untuk mengakses workspace pribadi Anda.
         </p>
     </div>
 
@@ -14,32 +14,32 @@
         <div>
             <x-input-label for="email" value="Email atau Username" />
             <x-text-input id="email" class="mt-1 block w-full" type="text" name="email" :value="old('email')" required autofocus autocomplete="username" placeholder="nama@email.com atau username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <x-input-error :messages="$errors->get('email')" class="mt-1.5" />
         </div>
 
         <div>
             <x-input-label for="password" value="Kata Sandi" />
             <x-text-input id="password" class="mt-1 block w-full" type="password" name="password" required autocomplete="current-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            <x-input-error :messages="$errors->get('password')" class="mt-1.5" />
         </div>
 
-        <div class="flex items-center justify-between pt-1">
+        <div class="flex items-center justify-between pt-0.5">
             <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-slate-300 text-indigo-600 shadow-xs focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:focus:ring-indigo-600" name="remember">
-                <span class="ms-2 text-sm text-slate-600 dark:text-slate-400">Ingat saya</span>
+                <input id="remember_me" type="checkbox" class="rounded border-line bg-surface text-accent focus:ring-accent" name="remember">
+                <span class="ms-2 text-xs text-secondary">Ingat saya</span>
             </label>
 
             @if (Route::has('password.request'))
-                <a class="text-sm font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400" href="{{ route('password.request') }}">
+                <a class="text-xs font-medium text-accent hover:underline" href="{{ route('password.request') }}">
                     Lupa kata sandi?
                 </a>
             @endif
         </div>
 
-        <div class="pt-2">
-            <button type="submit" class="inline-flex w-full items-center justify-center rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900">
+        <div class="pt-1">
+            <x-primary-button class="w-full">
                 Masuk
-            </button>
+            </x-primary-button>
         </div>
     </form>
 </x-guest-layout>

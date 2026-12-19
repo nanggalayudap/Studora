@@ -6,7 +6,7 @@
         >
             <x-slot name="actions">
                 <a href="{{ route('settings.index') }}"
-                   class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+                   class="inline-flex h-8 items-center rounded-md border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-subtle">
                     &larr; Kembali ke Pengaturan
                 </a>
             </x-slot>
@@ -27,10 +27,10 @@
         </x-ui.card>
 
         <x-ui.card>
-            <div class="max-w-xl space-y-2">
-                <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">Perlindungan Akun Tunggal</h2>
-                <p class="text-sm text-slate-600 dark:text-slate-400">
-                    Studora dirancang untuk satu pengguna pemilik tanpa registrasi publik. Untuk mencegah penguncian akses secara tidak sengaja, penghapusan akun tunggal dinonaktifkan dari antarmuka web.
+            <div class="max-w-xl space-y-1.5">
+                <h2 class="text-sm font-semibold text-ink">Perlindungan Akun Tunggal</h2>
+                <p class="text-xs leading-relaxed text-secondary">
+                    Studora dirancang untuk satu pengguna pemilik tanpa registrasi publik. Penghapusan akun tunggal dinonaktifkan dari antarmuka web untuk mencegah penguncian akses.
                 </p>
             </div>
         </x-ui.card>

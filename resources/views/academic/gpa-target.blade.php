@@ -2,7 +2,7 @@
     <x-slot name="header">
         <x-ui.page-header
             title="Target &amp; Simulasi IPK"
-            subtitle="Tetapkan target IPK pribadi dan simulasikan kombinasi nilai semester mendatang tanpa mengubah data akademik nyata."
+            subtitle="Tetapkan target IPK pribadi dan simulasikan kombinasi nilai semester mendatang tanpa mengubah data nyata."
         />
     </x-slot>
 
@@ -21,15 +21,13 @@
     @endif
 
     <x-ui.card>
-        <form method="POST" action="{{ route('academic.gpa-target.save') }}" class="flex flex-col gap-4 sm:flex-row sm:items-end">
+        <form method="POST" action="{{ route('academic.gpa-target.save') }}" class="flex flex-col gap-3 sm:flex-row sm:items-end">
             @csrf
             <div class="max-w-xs flex-1">
                 <x-input-label for="target_gpa" value="Target IPK Tersimpan (0.00 – 4.00)" />
                 <x-text-input id="target_gpa" name="target_gpa" type="number" step="0.01" min="0" max="4" class="mt-1 block w-full tabular-nums" :value="old('target_gpa', number_format($savedTargetGpa, 2, '.', ''))" required />
             </div>
-            <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500">
-                Simpan Target IPK
-            </button>
+            <x-primary-button>Simpan Target IPK</x-primary-button>
         </form>
     </x-ui.card>
 
