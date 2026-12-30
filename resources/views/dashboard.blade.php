@@ -65,7 +65,7 @@
                     @endunless
                 </div>
                 <p class="text-xs text-secondary">
-                    Ringkasan otomatis akan tersedia setelah integrasi OpenRouter diaktifkan pada Fase 5.
+                    Gunakan Studora AI untuk analisis IPS/IPK, evaluasi agregat praktikum teranonimisasi, dan prioritas agenda harian.
                 </p>
             </div>
             <a href="{{ route('ai.index') }}" class="shrink-0 text-xs font-medium text-accent hover:underline">

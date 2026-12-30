@@ -72,10 +72,25 @@
                                        @checked(old('ai_enabled', $settings['ai_enabled']))>
                                 <span>
                                     <span class="block text-xs font-medium text-ink">Aktifkan Studora AI</span>
-                                    <span class="block text-[11px] text-secondary">Menampilkan briefing &amp; asisten AI (butuh API key di .env).</span>
+                                    <span class="block text-[11px] text-secondary">Menampilkan asisten AI &amp; analitik (butuh API key di .env).</span>
                                 </span>
                             </label>
                         </div>
+                    </div>
+
+                    <div>
+                        <x-input-label for="ai_model" value="Model OpenRouter Pilihan" />
+                        <select id="ai_model" name="ai_model" class="mt-1 block h-9 w-full font-mono text-xs">
+                            @foreach ($presetModels as $modelId => $modelDesc)
+                                <option value="{{ $modelId }}" @selected(old('ai_model', $settings['ai_model']) === $modelId)>
+                                    {{ $modelId }} — {{ $modelDesc }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <p class="mt-1 text-[11px] text-secondary">
+                            Catatan: Ketersediaan dan rate limit model gratis di OpenRouter dapat berubah sewaktu-waktu.
+                        </p>
+                        <x-input-error :messages="$errors->get('ai_model')" class="mt-1" />
                     </div>
 
                     <div class="border-t border-line pt-5">

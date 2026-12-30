@@ -6,8 +6,8 @@ use App\Http\Controllers\Academic\GradeController;
 use App\Http\Controllers\Academic\OverviewController;
 use App\Http\Controllers\Academic\ScheduleController;
 use App\Http\Controllers\Academic\SemesterController;
+use App\Http\Controllers\AI\AiController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\ModulePlaceholderController;
 use App\Http\Controllers\Practicum\AdjustmentController as PracticumAdjustmentController;
 use App\Http\Controllers\Practicum\AnalyticsController as PracticumAnalyticsController;
 use App\Http\Controllers\Practicum\ClassController as PracticumClassController;
@@ -19,6 +19,8 @@ use App\Http\Controllers\Practicum\PeriodController as PracticumPeriodController
 use App\Http\Controllers\Practicum\PracticantController;
 use App\Http\Controllers\Practicum\ScoreController as PracticumScoreController;
 use App\Http\Controllers\Practicum\SubjectController as PracticumSubjectController;
+use App\Http\Controllers\Productivity\CalendarController;
+use App\Http\Controllers\Productivity\PomodoroController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TaskController;
@@ -75,9 +77,10 @@ Route::middleware('auth')->group(function (): void {
     Route::patch('/subtasks/{subtask}/toggle', [TaskController::class, 'toggleSubtask'])->name('subtasks.toggle');
     Route::delete('/subtasks/{subtask}', [TaskController::class, 'destroySubtask'])->name('subtasks.destroy');
 
-    Route::get('/calendar', [ModulePlaceholderController::class, '__invoke'])
-        ->defaults('module', 'calendar.index')
-        ->name('calendar.index');
+    Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');
+    Route::post('/calendar/events', [CalendarController::class, 'store'])->name('calendar.store');
+    Route::put('/calendar/events/{calendarEvent}', [CalendarController::class, 'update'])->name('calendar.update');
+    Route::delete('/calendar/events/{calendarEvent}', [CalendarController::class, 'destroy'])->name('calendar.destroy');
 
     Route::prefix('practicum')->name('practicum.')->group(function (): void {
         Route::get('/overview', PracticumOverviewController::class)->name('overview');
@@ -137,13 +140,22 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/exports/download', [PracticumExportController::class, 'download'])->name('exports.download');
     });
 
-    Route::get('/pomodoro', [ModulePlaceholderController::class, '__invoke'])
-        ->defaults('module', 'pomodoro.index')
-        ->name('pomodoro.index');
+    Route::get('/pomodoro', [PomodoroController::class, 'index'])->name('pomodoro.index');
+    Route::post('/pomodoro/start', [PomodoroController::class, 'start'])->name('pomodoro.start');
+    Route::patch('/pomodoro/{pomodoroSession}/pause', [PomodoroController::class, 'pause'])->name('pomodoro.pause');
+    Route::patch('/pomodoro/{pomodoroSession}/resume', [PomodoroController::class, 'resume'])->name('pomodoro.resume');
+    Route::patch('/pomodoro/{pomodoroSession}/complete', [PomodoroController::class, 'complete'])->name('pomodoro.complete');
+    Route::patch('/pomodoro/{pomodoroSession}/cancel', [PomodoroController::class, 'cancel'])->name('pomodoro.cancel');
+    Route::put('/pomodoro/settings', [PomodoroController::class, 'updateSettings'])->name('pomodoro.settings.update');
 
-    Route::get('/studora-ai', [ModulePlaceholderController::class, '__invoke'])
-        ->defaults('module', 'ai.index')
-        ->name('ai.index');
+    Route::get('/studora-ai', [AiController::class, 'index'])->name('ai.index');
+    Route::post('/studora-ai/conversations', [AiController::class, 'storeConversation'])->name('ai.conversations.store');
+    Route::delete('/studora-ai/conversations/clear', [AiController::class, 'clearHistory'])->name('ai.conversations.clear');
+    Route::delete('/studora-ai/conversations/{aiConversation}', [AiController::class, 'destroyConversation'])->name('ai.conversations.destroy');
+    Route::post('/studora-ai/send', [AiController::class, 'send'])->name('ai.send');
+    Route::post('/studora-ai/messages/{aiMessage}/confirm', [AiController::class, 'confirmAction'])->name('ai.actions.confirm');
+    Route::post('/studora-ai/messages/{aiMessage}/cancel', [AiController::class, 'cancelAction'])->name('ai.actions.cancel');
+    Route::patch('/studora-ai/toggle', [AiController::class, 'toggle'])->name('ai.toggle');
 
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::patch('/settings', [SettingsController::class, 'update'])->name('settings.update');

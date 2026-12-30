@@ -124,15 +124,15 @@ Empat modul utama:
 - [x] Export `.xlsx` (`shuchkin/simplexlsxgen` tanpa membutuhkan `ext-zip`), `.csv`, dan `.pdf` (`barryvdh/laravel-dompdf`) sesuai filter
 - [x] Unit & Feature tests perhitungan, snapshot, adjustment, dan export
 
-### Fase 5 — Productivity (Calendar & Pomodoro) & Studora AI
-- [ ] Migrations & Models: `calendar_events`, `pomodoro_settings`, `pomodoro_sessions`, `ai_conversations`, `ai_messages`
-- [ ] Kalender terpadu (bulanan, mingguan, harian/agenda, sumber tunggal tanpa duplikasi jadwal kuliah)
-- [ ] Pomodoro timer + sesi persisten di DB + statistik harian/mingguan
-- [ ] OpenRouter Service (backend-only, error/timeout/rate-limit handling, model selector, toggle aktif/nonaktif)
-- [ ] Read-only Laravel tools & anonimisasi data praktikan
-- [ ] Studora AI Chat UI, Conversation History, Academic Analyst, Practicum Analyst, Productivity Assistant, Report Generator
-- [ ] Write tools lanjutan dengan preview + konfirmasi eksplisit
-- [ ] Unit & Feature tests AI, privasi, Calendar, Pomodoro
+### Fase 5 — Productivity (Calendar & Pomodoro) & Studora AI ✅
+- [x] Migrations & Models: `calendar_events`, `pomodoro_settings`, `pomodoro_sessions`, `ai_conversations`, `ai_messages`
+- [x] Kalender terpadu (bulanan, mingguan, harian/agenda, sumber tunggal tanpa duplikasi jadwal kuliah)
+- [x] Pomodoro timer + sesi persisten di DB + statistik harian/mingguan
+- [x] OpenRouter Service (backend-only, error/timeout/rate-limit handling, model selector, toggle aktif/nonaktif)
+- [x] Read-only Laravel tools & anonimisasi data praktikan
+- [x] Studora AI Chat UI, Conversation History, Academic Analyst, Practicum Analyst, Productivity Assistant, Report Generator
+- [x] Write tools lanjutan dengan preview + konfirmasi eksplisit
+- [x] Unit & Feature tests AI, privasi, Calendar, Pomodoro
 
 ### Fase 6 — Integration, Testing & Deployment
 - [ ] Audit keamanan menyeluruh (CSRF, auth, secret scanning, headers, session cookies)
