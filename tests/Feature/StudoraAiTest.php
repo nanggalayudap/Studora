@@ -306,4 +306,41 @@ class StudoraAiTest extends TestCase
         $this->assertCount(3, $assistantMsg->metadata['attempted_models']);
         $this->assertNull($conversation->fresh()->model_name);
     }
+
+    public function test_ai_retries_without_tools_when_model_rejects_tool_calling_schema(): void
+    {
+        config([
+            'services.openrouter.api_key' => 'sk-or-test-key',
+            'services.openrouter.model' => null,
+            'services.openrouter.models' => ['model/no-tools-support:free'],
+        ]);
+        AppSetting::setValue('ai_enabled', true, 'boolean');
+
+        Http::fake([
+            'https://openrouter.ai/api/v1/chat/completions' => Http::sequence()
+                ->push(['error' => ['message' => 'No endpoints found that support tool use']], 404)
+                ->push([
+                    'model' => 'model/no-tools-support:free',
+                    'choices' => [[
+                        'message' => [
+                            'role' => 'assistant',
+                            'content' => 'Studora adalah aplikasi manajemen kuliah dan praktikum.',
+                        ],
+                    ]],
+                ], 200),
+        ]);
+
+        $this->actingAs($this->owner)
+            ->post(route('ai.send'), [
+                'assistant_mode' => 'general',
+                'prompt' => 'Aplikasi tentang apa ini?',
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('ai_messages', [
+            'role' => 'assistant',
+            'content' => 'Studora adalah aplikasi manajemen kuliah dan praktikum.',
+        ]);
+    }
 }
