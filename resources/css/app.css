@@ -8,6 +8,7 @@
 @source '../views/**/*.blade.php';
 
 :root {
+    color-scheme: light;
     --bg-canvas: #F8F9FA;
     --bg-sidebar: #FFFFFF;
     --bg-surface: #FFFFFF;
@@ -29,6 +30,7 @@
 }
 
 .dark {
+    color-scheme: dark;
     --bg-canvas: #111315;
     --bg-sidebar: #171A1D;
     --bg-surface: #1C2024;

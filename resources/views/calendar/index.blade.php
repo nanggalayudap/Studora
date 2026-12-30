@@ -8,7 +8,7 @@
                 <div class="inline-flex rounded-md border border-line bg-surface p-0.5 text-xs">
                     @foreach (['month' => 'Bulanan', 'week' => 'Mingguan', 'agenda' => 'Agenda'] as $mode => $label)
                         <a href="{{ route('calendar.index', ['view' => $mode, 'date' => $anchorDate->toDateString(), 'category' => $category]) }}"
-                           class="rounded px-2.5 py-1 font-medium transition-colors {{ $viewMode === $mode ? 'bg-accent text-white' : 'text-secondary hover:text-ink' }}">
+                           class="rounded px-2.5 py-1 font-medium transition-colors {{ $viewMode === $mode ? 'bg-accent text-white dark:text-[#111315]' : 'text-secondary hover:text-ink' }}">
                             {{ $label }}
                         </a>
                     @endforeach
@@ -64,9 +64,9 @@
         {{-- Subtle Legend --}}
         <div class="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3 text-[11px] text-secondary">
             <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-accent"></span> Jadwal Kuliah / Akademik</span>
-            <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-amber-500"></span> Deadline Tugas</span>
-            <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-600"></span> Praktikum</span>
-            <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-slate-500"></span> Sesi Belajar / Pribadi</span>
+            <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-warning"></span> Deadline Tugas</span>
+            <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-success"></span> Praktikum</span>
+            <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-muted"></span> Sesi Belajar / Pribadi</span>
         </div>
     </x-ui.card>
 
@@ -88,7 +88,7 @@
                             <div class="min-h-[112px] p-1.5 {{ $cellBg }}">
                                 <div class="mb-1 flex items-center justify-between">
                                     <a href="{{ route('calendar.index', ['view' => 'agenda', 'date' => $cell['date']->toDateString(), 'category' => $category]) }}"
-                                       class="inline-flex h-6 w-6 items-center justify-center rounded-full text-xs tabular-nums {{ $cell['is_today'] ? 'bg-accent font-semibold text-white' : ($cell['in_month'] ? 'font-medium text-ink hover:bg-subtle' : 'text-muted') }}">
+                                       class="inline-flex h-6 w-6 items-center justify-center rounded-full text-xs tabular-nums {{ $cell['is_today'] ? 'bg-accent font-semibold text-white dark:text-[#111315]' : ($cell['in_month'] ? 'font-medium text-ink hover:bg-subtle' : 'text-muted') }}">
                                         {{ $cell['date']->day }}
                                     </a>
                                     @if ($cell['items']->isNotEmpty())
@@ -99,10 +99,10 @@
                                     @foreach ($cell['items']->take(3) as $item)
                                         @php
                                             $borderTone = match ($item['category']) {
-                                                'task_deadline' => 'border-l-amber-500',
-                                                'practicum_schedule' => 'border-l-emerald-600',
+                                                'task_deadline' => 'border-l-warning',
+                                                'practicum_schedule' => 'border-l-success',
                                                 'class_schedule', 'academic_event' => 'border-l-accent',
-                                                default => 'border-l-slate-400',
+                                                default => 'border-l-line-strong',
                                             };
                                         @endphp
                                         <div class="rounded border border-line border-l-2 {{ $borderTone }} bg-subtle/60 px-1.5 py-0.5 text-[11px] leading-tight {{ $item['is_completed'] ? 'line-through opacity-60' : '' }}"
@@ -141,10 +141,10 @@
                                     @foreach ($day['items'] as $item)
                                         @php
                                             $borderTone = match ($item['category']) {
-                                                'task_deadline' => 'border-l-amber-500',
-                                                'practicum_schedule' => 'border-l-emerald-600',
+                                                'task_deadline' => 'border-l-warning',
+                                                'practicum_schedule' => 'border-l-success',
                                                 'class_schedule', 'academic_event' => 'border-l-accent',
-                                                default => 'border-l-slate-400',
+                                                default => 'border-l-line-strong',
                                             };
                                         @endphp
                                         <div class="rounded border border-line border-l-2 {{ $borderTone }} bg-subtle/50 p-2 text-xs">

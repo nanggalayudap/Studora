@@ -24,7 +24,7 @@ class SettingsController extends Controller
             'user' => $request->user(),
             'settings' => [
                 'timezone' => (string) AppSetting::getValue('timezone', config('app.timezone', 'Asia/Jakarta')),
-                'theme' => (string) AppSetting::getValue('theme', 'system'),
+                'theme' => (string) AppSetting::getValue('theme', 'dark'),
                 'ai_enabled' => (bool) AppSetting::getValue('ai_enabled', false),
                 'ai_model' => (string) AppSetting::getValue('ai_model', (string) config('services.openrouter.model', 'openrouter/free')),
                 'practicum_default_max_score' => (int) AppSetting::getValue('practicum_default_max_score', 100),

@@ -1,5 +1,5 @@
 @php
-    $appTheme = \App\Models\AppSetting::getValue('theme', 'system');
+    $appTheme = \App\Models\AppSetting::getValue('theme', 'dark');
 @endphp
 <!DOCTYPE html>
 <html lang="id" class="h-full">
@@ -34,6 +34,7 @@
                   this.isDark = !this.isDark;
                   document.documentElement.classList.toggle('dark', this.isDark);
                   localStorage.setItem('studora-theme', this.isDark ? 'dark' : 'light');
+                  window.dispatchEvent(new CustomEvent('studora-theme-changed', { detail: { isDark: this.isDark } }));
               }
           }">
         <div class="flex min-h-screen">
@@ -108,15 +109,16 @@
                     </div>
 
                     <div class="flex items-center gap-2">
-                        <button type="button" @click="toggleTheme()" title="Ganti tema tampilan"
-                                class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line bg-surface text-secondary transition-colors hover:bg-subtle hover:text-ink">
-                            <svg x-show="!isDark" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <button type="button" @click="toggleTheme()" title="Ganti Mode Malam / Mode Terang"
+                                class="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-xs font-medium text-secondary transition-colors hover:bg-subtle hover:text-ink">
+                            <svg x-show="!isDark" x-cloak class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
                             </svg>
-                            <svg x-show="isDark" x-cloak class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <svg x-show="isDark" x-cloak class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                                 <circle cx="12" cy="12" r="4" />
                                 <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
                             </svg>
+                            <span class="hidden sm:inline" x-text="isDark ? 'Mode Malam' : 'Mode Terang'">Mode Malam</span>
                         </button>
 
                         <x-dropdown align="right" width="48">

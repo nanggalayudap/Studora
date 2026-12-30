@@ -1,8 +1,8 @@
 <x-app-layout title="Penyesuaian Nilai / Simulasi Katrol">
     <x-slot name="header">
         <x-ui.page-header
-            title="Penyesuaian Nilai / Simulasi Katrol"
-            subtitle="Simulasikan penyesuaian nilai secara transparan tanpa menimpa nilai asli. Penerapan memerlukan konfirmasi."
+            title="Katrol / Penyesuaian Nilai"
+            subtitle="Uji penambahan nilai secara adil tanpa merusak nilai asli. Klik Simulasi dulu untuk melihat hasil sebelum menekan Terapkan."
         >
             @if ($selectedClass)
                 <x-slot name="actions">

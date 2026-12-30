@@ -14,7 +14,7 @@ class AppSettingsSeeder extends Seeder
     {
         $defaults = [
             ['key' => 'timezone', 'value' => 'Asia/Jakarta', 'type' => 'string'],
-            ['key' => 'theme', 'value' => 'system', 'type' => 'string'],
+            ['key' => 'theme', 'value' => 'dark', 'type' => 'string'],
             ['key' => 'ai_enabled', 'value' => '0', 'type' => 'boolean'],
             ['key' => 'practicum_default_max_score', 'value' => '100', 'type' => 'integer'],
             ['key' => 'pomodoro_focus_minutes', 'value' => '25', 'type' => 'integer'],

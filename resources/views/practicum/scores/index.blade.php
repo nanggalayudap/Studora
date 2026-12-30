@@ -2,7 +2,7 @@
     <x-slot name="header">
         <x-ui.page-header
             title="Input Nilai Praktikum"
-            subtitle="Matriks input nilai praktikan per komponen assessment. Nilai kosong tidak diperlakukan sebagai nol."
+            subtitle="Pilih kelas di bawah, lalu langsung ketik angka di tabel (otomatis tersimpan). Kotak kosong berarti belum dinilai, bukan angka 0."
         >
             @if ($selectedClass)
                 <x-slot name="actions">

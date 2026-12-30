@@ -239,21 +239,28 @@
         <script>
             document.addEventListener('DOMContentLoaded', () => {
                 if (!window.Chart) return;
-                const isDark = document.documentElement.classList.contains('dark');
-                const barColor = isDark ? '#8196B2' : '#465B78';
-                const gridColor = isDark ? '#30363D' : '#E5E7EB';
-                const textColor = isDark ? '#A1A7AE' : '#6B7280';
+                const charts = [];
+                const palette = () => {
+                    const isDark = document.documentElement.classList.contains('dark');
+                    return {
+                        barColor: isDark ? '#8196B2' : '#465B78',
+                        gridColor: isDark ? '#30363D' : '#E5E7EB',
+                        textColor: isDark ? '#A1A7AE' : '#6B7280',
+                    };
+                };
+
+                const p = palette();
 
                 const distCtx = document.getElementById('distributionChart');
                 if (distCtx) {
-                    new window.Chart(distCtx, {
+                    charts.push(new window.Chart(distCtx, {
                         type: 'bar',
                         data: {
                             labels: @js(array_keys($analytics['distribution'])),
                             datasets: [{
                                 label: 'Jumlah Praktikan',
                                 data: @js(array_values($analytics['distribution'])),
-                                backgroundColor: barColor,
+                                backgroundColor: p.barColor,
                                 borderRadius: 4,
                             }]
                         },
@@ -262,23 +269,23 @@
                             maintainAspectRatio: false,
                             plugins: { legend: { display: false } },
                             scales: {
-                                x: { grid: { display: false }, ticks: { color: textColor, font: { size: 11 } } },
-                                y: { beginAtZero: true, ticks: { precision: 0, color: textColor, font: { size: 11 } }, grid: { color: gridColor } }
+                                x: { grid: { display: false }, ticks: { color: p.textColor, font: { size: 11 } } },
+                                y: { beginAtZero: true, ticks: { precision: 0, color: p.textColor, font: { size: 11 } }, grid: { color: p.gridColor } }
                             }
                         }
-                    });
+                    }));
                 }
 
                 const assessCtx = document.getElementById('assessmentChart');
                 if (assessCtx) {
-                    new window.Chart(assessCtx, {
+                    charts.push(new window.Chart(assessCtx, {
                         type: 'bar',
                         data: {
                             labels: @js($analytics['assessment_stats']->map(fn ($s) => $s['assessment']->name)->values()),
                             datasets: [{
                                 label: 'Rata-rata',
                                 data: @js($analytics['assessment_stats']->map(fn ($s) => $s['mean'] ?? 0)->values()),
-                                backgroundColor: barColor,
+                                backgroundColor: p.barColor,
                                 borderRadius: 4,
                             }]
                         },
@@ -287,12 +294,23 @@
                             maintainAspectRatio: false,
                             plugins: { legend: { display: false } },
                             scales: {
-                                x: { grid: { display: false }, ticks: { color: textColor, font: { size: 11 } } },
-                                y: { beginAtZero: true, max: 100, ticks: { color: textColor, font: { size: 11 } }, grid: { color: gridColor } }
+                                x: { grid: { display: false }, ticks: { color: p.textColor, font: { size: 11 } } },
+                                y: { beginAtZero: true, max: 100, ticks: { color: p.textColor, font: { size: 11 } }, grid: { color: p.gridColor } }
                             }
                         }
-                    });
+                    }));
                 }
+
+                window.addEventListener('studora-theme-changed', () => {
+                    const next = palette();
+                    charts.forEach((chart) => {
+                        chart.data.datasets.forEach((ds) => { ds.backgroundColor = next.barColor; });
+                        chart.options.scales.x.ticks.color = next.textColor;
+                        chart.options.scales.y.ticks.color = next.textColor;
+                        chart.options.scales.y.grid.color = next.gridColor;
+                        chart.update();
+                    });
+                });
             });
         </script>
     @endif

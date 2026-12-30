@@ -7,15 +7,33 @@
             <x-slot name="actions">
                 <a href="{{ route('tasks.index') }}"
                    class="inline-flex h-8 items-center rounded-md bg-accent px-3 text-xs font-medium text-white dark:text-[#111315] transition-colors hover:bg-accent-hover">
-                    Kelola Tasks
+                    + Catat Tugas
                 </a>
-                <a href="{{ route('settings.index') }}"
+                <a href="{{ route('practicum.scores') }}"
                    class="inline-flex h-8 items-center rounded-md border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-subtle">
-                    Pengaturan
+                    Input Nilai Praktikum
+                </a>
+                <a href="{{ route('pomodoro.index') }}"
+                   class="inline-flex h-8 items-center rounded-md border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-subtle">
+                    Timer Fokus
                 </a>
             </x-slot>
         </x-ui.page-header>
     </x-slot>
+
+    {{-- Panduan Pintas untuk Pengguna Baru (bisa disembunyikan) --}}
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-subtle/40 px-4 py-2.5 text-xs">
+        <p class="text-secondary">
+            <span class="font-medium text-ink">Butuh cepat?</span>
+            Atur <a href="{{ route('academic.semesters') }}" class="font-medium text-accent hover:underline">Semester &amp; Kuliah</a>,
+            catat <a href="{{ route('tasks.index') }}" class="font-medium text-accent hover:underline">Tugas</a>,
+            isi <a href="{{ route('practicum.scores') }}" class="font-medium text-accent hover:underline">Nilai Praktikum</a>,
+            atau <a href="{{ route('ai.index') }}" class="font-medium text-accent hover:underline">Tanya AI</a>.
+        </p>
+        <a href="{{ route('calendar.index') }}" class="shrink-0 font-medium text-accent hover:underline">
+            Lihat Kalender Lengkap &rarr;
+        </a>
+    </div>
 
     {{-- Unified Metric Strip (no individual decorative cards) --}}
     <div class="grid grid-cols-1 divide-y divide-line rounded-lg border border-line bg-surface sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
@@ -49,7 +67,7 @@
             <p class="text-xs font-medium text-secondary">Tugas Mendekati Deadline</p>
             <p class="mt-1 text-base font-semibold tabular-nums text-ink">{{ $summary['due_soon_tasks_count'] }}</p>
             <p class="mt-0.5 text-xs tabular-nums {{ $summary['overdue_tasks_count'] > 0 ? 'text-danger font-medium' : 'text-muted' }}">
-                {{ $summary['overdue_tasks_count'] }} overdue
+                {{ $summary['overdue_tasks_count'] }} melewati batas waktu
             </p>
         </a>
     </div>
@@ -266,17 +284,17 @@
             {{-- Ringkasan Pomodoro --}}
             <x-ui.card padding="p-0">
                 <div class="flex items-center justify-between border-b border-line px-5 py-3.5">
-                    <h2 class="text-sm font-semibold text-ink">Ringkasan Pomodoro</h2>
-                    <a href="{{ route('pomodoro.index') }}" class="text-xs font-medium text-accent hover:underline">Timer &rarr;</a>
+                    <h2 class="text-sm font-semibold text-ink">Timer Fokus (Pomodoro)</h2>
+                    <a href="{{ route('pomodoro.index') }}" class="text-xs font-medium text-accent hover:underline">Mulai &rarr;</a>
                 </div>
                 <div class="grid grid-cols-2 divide-x divide-line">
                     <div class="p-4">
                         <p class="text-xs text-secondary">Hari Ini</p>
-                        <p class="mt-1 text-base font-semibold tabular-nums text-ink">0 sesi</p>
+                        <p class="mt-1 text-base font-semibold tabular-nums text-ink">{{ $pomodoroStats['today_focus_sessions'] }} sesi</p>
                     </div>
                     <div class="p-4">
                         <p class="text-xs text-secondary">Minggu Ini</p>
-                        <p class="mt-1 text-base font-semibold tabular-nums text-ink">0 mnt</p>
+                        <p class="mt-1 text-base font-semibold tabular-nums text-ink">{{ $pomodoroStats['week_focus_minutes'] }} mnt</p>
                     </div>
                 </div>
             </x-ui.card>

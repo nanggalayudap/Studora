@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\AppSetting;
 use App\Services\Academic\AcademicSummaryService;
 use App\Services\Practicum\PracticumOverviewService;
+use App\Services\Productivity\PomodoroService;
 use App\Support\Formatters;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -20,6 +21,7 @@ class DashboardController extends Controller
         Request $request,
         AcademicSummaryService $academicSummary,
         PracticumOverviewService $practicumOverview,
+        PomodoroService $pomodoroService,
     ): View {
         $aiEnabled = (bool) AppSetting::getValue('ai_enabled', false);
         $openRouterConfigured = filled(config('services.openrouter.api_key'));
@@ -30,6 +32,9 @@ class DashboardController extends Controller
 
         $summary = $academicSummary->dashboardSummary();
         $practicumSummary = $practicumOverview->summary();
+        $pomodoroStats = Schema::hasTable('pomodoro_sessions')
+            ? $pomodoroService->statistics()
+            : ['today_focus_sessions' => 0, 'today_focus_minutes' => 0, 'week_focus_minutes' => 0];
 
         return view('dashboard', [
             'user' => $request->user(),
@@ -40,6 +45,7 @@ class DashboardController extends Controller
             'recentActivities' => $recentActivities,
             'summary' => $summary,
             'practicumSummary' => $practicumSummary,
+            'pomodoroStats' => $pomodoroStats,
         ]);
     }
 }

@@ -1,5 +1,5 @@
 @php
-    $appTheme = \App\Models\AppSetting::getValue('theme', 'system');
+    $appTheme = \App\Models\AppSetting::getValue('theme', 'dark');
 @endphp
 <!DOCTYPE html>
 <html lang="id" class="h-full">

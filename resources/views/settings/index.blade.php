@@ -14,6 +14,18 @@
     </x-slot>
 
     @if (session('status') === 'settings-updated')
+        <script>
+            (() => {
+                const selectedTheme = @json($settings['theme']);
+                if (selectedTheme === 'dark' || selectedTheme === 'light') {
+                    localStorage.setItem('studora-theme', selectedTheme);
+                    document.documentElement.classList.toggle('dark', selectedTheme === 'dark');
+                } else {
+                    localStorage.removeItem('studora-theme');
+                    document.documentElement.classList.toggle('dark', window.matchMedia('(prefers-color-scheme: dark)').matches);
+                }
+            })();
+        </script>
         <x-ui.alert type="success">
             Pengaturan aplikasi berhasil disimpan.
         </x-ui.alert>
@@ -50,9 +62,9 @@
                         <div>
                             <x-input-label for="theme" value="Tema Tampilan Default" />
                             <select id="theme" name="theme" class="mt-1 block h-9 w-full">
-                                <option value="system" @selected(old('theme', $settings['theme']) === 'system')>Ikuti Sistem</option>
-                                <option value="light" @selected(old('theme', $settings['theme']) === 'light')>Terang (Light)</option>
-                                <option value="dark" @selected(old('theme', $settings['theme']) === 'dark')>Gelap (Dark)</option>
+                                <option value="dark" @selected(old('theme', $settings['theme']) === 'dark')>Mode Malam / Gelap (Default)</option>
+                                <option value="light" @selected(old('theme', $settings['theme']) === 'light')>Mode Terang (Light)</option>
+                                <option value="system" @selected(old('theme', $settings['theme']) === 'system')>Ikuti Sistem Perangkat</option>
                             </select>
                             <x-input-error :messages="$errors->get('theme')" class="mt-1.5" />
                         </div>
@@ -154,27 +166,27 @@
 
             <x-ui.card padding="p-0">
                 <div class="border-b border-line px-5 py-3.5">
-                    <h2 class="text-sm font-semibold text-ink">Status Sistem &amp; Keamanan</h2>
+                    <h2 class="text-sm font-semibold text-ink">Status Koneksi &amp; Keamanan</h2>
                 </div>
                 <dl class="divide-y divide-line px-5 text-xs">
                     <div class="flex items-center justify-between py-2.5">
-                        <dt class="text-secondary">Driver Database</dt>
+                        <dt class="text-secondary">Penyimpanan Data</dt>
                         <dd><x-ui.badge variant="success">{{ strtoupper($systemInfo['database_driver']) }}</x-ui.badge></dd>
                     </div>
                     <div class="flex items-center justify-between py-2.5">
-                        <dt class="text-secondary">Registrasi Publik</dt>
-                        <dd><x-ui.badge variant="neutral">Dinonaktifkan</x-ui.badge></dd>
+                        <dt class="text-secondary">Pendaftaran Umum</dt>
+                        <dd><x-ui.badge variant="neutral">Terkunci (Privat)</x-ui.badge></dd>
                     </div>
                     <div class="flex items-center justify-between py-2.5">
-                        <dt class="text-secondary">OpenRouter API Key</dt>
+                        <dt class="text-secondary">Kunci AI (OpenRouter)</dt>
                         <dd>
                             <x-ui.badge :variant="$systemInfo['openrouter_configured'] ? 'success' : 'warning'">
-                                {{ $systemInfo['openrouter_configured'] ? 'Terkonfigurasi' : 'Belum diatur' }}
+                                {{ $systemInfo['openrouter_configured'] ? 'Aktif' : 'Belum diisi' }}
                             </x-ui.badge>
                         </dd>
                     </div>
                     <div class="py-2.5">
-                        <dt class="text-secondary">Model OpenRouter (.env)</dt>
+                        <dt class="text-secondary">Model AI Aktif</dt>
                         <dd class="mt-0.5 truncate font-mono text-[11px] text-ink">{{ $systemInfo['openrouter_model'] }}</dd>
                     </div>
                 </dl>
