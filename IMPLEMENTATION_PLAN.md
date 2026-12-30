@@ -115,14 +115,14 @@ Empat modul utama:
 - [x] Integrasi Overview Praktikum & Dashboard
 - [x] Unit & Feature tests lengkap Fase 3
 
-### Fase 4 — Grading, Analytics & Export
-- [ ] Migrations & Models: `grade_configurations`, `grade_weights`, `final_grades`, `adjustment_runs`, `adjustment_results`
-- [ ] Konfigurasi bobot berversi (real-time validasi 100%, blokir finalisasi jika komponen wajib kosong)
-- [ ] Finalisasi snapshot `final_grades` tanpa merusak versi konfigurasi lama
-- [ ] Simulasi & penerapan penyesuaian katrol (Fixed & Proportional/Capped) dengan konfirmasi & preservasi nilai asli
-- [ ] Analitik praktikum (mean, median, min/max, distribusi, ranking, per modul, per assessment, antar kelas) + Chart.js
-- [ ] Export `.xlsx` (`maatwebsite/excel`), `.csv`, dan `.pdf` (`barryvdh/laravel-dompdf`) sesuai filter
-- [ ] Unit & Feature tests perhitungan, snapshot, adjustment, dan export
+### Fase 4 — Grading, Analytics & Export ✅
+- [x] Migrations & Models: `grade_configurations`, `grade_weights`, `final_grades`, `adjustment_runs`, `adjustment_results`
+- [x] Konfigurasi bobot berversi (real-time validasi 100%, blokir finalisasi jika komponen wajib kosong)
+- [x] Finalisasi snapshot `final_grades` tanpa merusak versi konfigurasi lama
+- [x] Simulasi & penerapan penyesuaian katrol (Fixed & Proportional/Capped) dengan konfirmasi & preservasi nilai asli
+- [x] Analitik praktikum (mean, median, min/max, distribusi, ranking, per modul, per assessment, antar kelas) + Chart.js
+- [x] Export `.xlsx` (`shuchkin/simplexlsxgen` tanpa membutuhkan `ext-zip`), `.csv`, dan `.pdf` (`barryvdh/laravel-dompdf`) sesuai filter
+- [x] Unit & Feature tests perhitungan, snapshot, adjustment, dan export
 
 ### Fase 5 — Productivity (Calendar & Pomodoro) & Studora AI
 - [ ] Migrations & Models: `calendar_events`, `pomodoro_settings`, `pomodoro_sessions`, `ai_conversations`, `ai_messages`

@@ -8,7 +8,11 @@ use App\Http\Controllers\Academic\ScheduleController;
 use App\Http\Controllers\Academic\SemesterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ModulePlaceholderController;
+use App\Http\Controllers\Practicum\AdjustmentController as PracticumAdjustmentController;
+use App\Http\Controllers\Practicum\AnalyticsController as PracticumAnalyticsController;
 use App\Http\Controllers\Practicum\ClassController as PracticumClassController;
+use App\Http\Controllers\Practicum\ExportController as PracticumExportController;
+use App\Http\Controllers\Practicum\GradingController as PracticumGradingController;
 use App\Http\Controllers\Practicum\ModuleController as PracticumModuleController;
 use App\Http\Controllers\Practicum\OverviewController as PracticumOverviewController;
 use App\Http\Controllers\Practicum\PeriodController as PracticumPeriodController;
@@ -118,15 +122,19 @@ Route::middleware('auth')->group(function (): void {
 
         Route::get('/scores', [PracticumScoreController::class, 'index'])->name('scores');
 
-        Route::get('/analytics', [ModulePlaceholderController::class, '__invoke'])
-            ->defaults('module', 'practicum.analytics')
-            ->name('analytics');
-        Route::get('/adjustments', [ModulePlaceholderController::class, '__invoke'])
-            ->defaults('module', 'practicum.adjustments')
-            ->name('adjustments');
-        Route::get('/exports', [ModulePlaceholderController::class, '__invoke'])
-            ->defaults('module', 'practicum.exports')
-            ->name('exports');
+        Route::get('/grading', [PracticumGradingController::class, 'index'])->name('grading');
+        Route::post('/classes/{practicumClass}/grade-configurations', [PracticumGradingController::class, 'storeConfiguration'])->name('grading.store');
+        Route::patch('/grade-configurations/{configuration}/activate', [PracticumGradingController::class, 'activateConfiguration'])->name('grading.activate');
+        Route::post('/classes/{practicumClass}/finalize-grades', [PracticumGradingController::class, 'finalize'])->name('grading.finalize');
+
+        Route::get('/analytics', PracticumAnalyticsController::class)->name('analytics');
+
+        Route::get('/adjustments', [PracticumAdjustmentController::class, 'index'])->name('adjustments');
+        Route::post('/classes/{practicumClass}/adjustments', [PracticumAdjustmentController::class, 'simulate'])->name('adjustments.simulate');
+        Route::patch('/adjustments/{adjustmentRun}/apply', [PracticumAdjustmentController::class, 'apply'])->name('adjustments.apply');
+
+        Route::get('/exports', [PracticumExportController::class, 'index'])->name('exports');
+        Route::get('/exports/download', [PracticumExportController::class, 'download'])->name('exports.download');
     });
 
     Route::get('/pomodoro', [ModulePlaceholderController::class, '__invoke'])

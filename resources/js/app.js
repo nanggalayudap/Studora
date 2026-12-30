@@ -1,1 +1,3 @@
-// Livewire v4 bundles Alpine.js; custom JS utilities will be registered here as modules grow.
+import Chart from 'chart.js/auto';
+
+window.Chart = Chart;

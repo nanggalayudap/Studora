@@ -96,6 +96,7 @@
                 'practicum.practicants' => 'Praktikan',
                 'practicum.modules' => 'Modul & Penilaian',
                 'practicum.scores' => 'Input Nilai',
+                'practicum.grading' => 'Bobot & Finalisasi',
                 'practicum.analytics' => 'Analitik',
                 'practicum.adjustments' => 'Penyesuaian Nilai',
                 'practicum.exports' => 'Export Laporan',

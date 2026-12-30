@@ -51,4 +51,20 @@ class PracticumClass extends Model
     {
         return $this->hasMany(Assessment::class)->orderBy('sort_order')->orderBy('id');
     }
+
+    /**
+     * @return HasMany<GradeConfiguration, $this>
+     */
+    public function gradeConfigurations(): HasMany
+    {
+        return $this->hasMany(GradeConfiguration::class)->orderByDesc('version');
+    }
+
+    /**
+     * @return HasMany<AdjustmentRun, $this>
+     */
+    public function adjustmentRuns(): HasMany
+    {
+        return $this->hasMany(AdjustmentRun::class)->orderByDesc('id');
+    }
 }

@@ -53,6 +53,22 @@ class Enrollment extends Model
         return $this->hasMany(AssessmentScore::class);
     }
 
+    /**
+     * @return HasMany<FinalGrade, $this>
+     */
+    public function finalGrades(): HasMany
+    {
+        return $this->hasMany(FinalGrade::class);
+    }
+
+    /**
+     * @return HasMany<AdjustmentResult, $this>
+     */
+    public function adjustmentResults(): HasMany
+    {
+        return $this->hasMany(AdjustmentResult::class);
+    }
+
     public function statusLabel(): string
     {
         return match ($this->status) {
