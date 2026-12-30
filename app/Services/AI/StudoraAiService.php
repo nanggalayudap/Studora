@@ -5,6 +5,7 @@ namespace App\Services\AI;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
 use App\Models\AppSetting;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
@@ -47,18 +48,11 @@ class StudoraAiService
 
         $cleanPrompt = Str::limit(trim($prompt), 3000, '');
 
-        $conversation->messages()->create([
+        $messages = $this->buildPayloadMessages($conversation);
+        $messages[] = [
             'role' => 'user',
             'content' => $cleanPrompt,
-        ]);
-
-        if ($conversation->title === 'Percakapan Baru') {
-            $conversation->update([
-                'title' => Str::limit($cleanPrompt, 70),
-            ]);
-        }
-
-        $messages = $this->buildPayloadMessages($conversation);
+        ];
         $tools = $this->toolRegistry->toolDefinitions();
         $usedTools = [];
         $pendingActions = [];
@@ -163,22 +157,43 @@ class StudoraAiService
             $finalText .= "\n\nCatatan: Teks di atas adalah draft evaluasi naratif. Harap tinjau kembali sebelum digunakan; export resmi tetap dilakukan lewat menu Export Praktikum.";
         }
 
-        if ($preferredModel !== null) {
-            $conversation->update(['model_name' => $preferredModel]);
-        } else {
-            $conversation->touch();
-        }
+        return DB::transaction(function () use (
+            $conversation,
+            $cleanPrompt,
+            $preferredModel,
+            $finalText,
+            $resolvedModel,
+            $attemptedModels,
+            $usedTools,
+            $pendingActions,
+        ): AiMessage {
+            if ($conversation->title === 'Percakapan Baru') {
+                $conversation->title = Str::limit($cleanPrompt, 70);
+            }
 
-        return $conversation->messages()->create([
-            'role' => 'assistant',
-            'content' => $finalText,
-            'metadata' => [
-                'model' => $resolvedModel,
-                'attempted_models' => $attemptedModels,
-                'tools_used' => array_values(array_unique($usedTools)),
-                'pending_actions' => $pendingActions,
-            ],
-        ]);
+            if ($preferredModel !== null) {
+                $conversation->model_name = $preferredModel;
+            }
+
+            $conversation->save();
+            $conversation->touch();
+
+            $conversation->messages()->create([
+                'role' => 'user',
+                'content' => $cleanPrompt,
+            ]);
+
+            return $conversation->messages()->create([
+                'role' => 'assistant',
+                'content' => $finalText,
+                'metadata' => [
+                    'model' => $resolvedModel,
+                    'attempted_models' => $attemptedModels,
+                    'tools_used' => array_values(array_unique($usedTools)),
+                    'pending_actions' => $pendingActions,
+                ],
+            ]);
+        });
     }
 
     /**
