@@ -7,7 +7,7 @@
             @if ($selectedClass)
                 <x-slot name="actions">
                     <a href="{{ route('practicum.scores', ['class_id' => $selectedClass->id]) }}" class="inline-flex h-8 items-center rounded-md bg-accent px-3 text-xs font-medium text-white dark:text-[#111315] hover:bg-accent-hover">
-                        Input Nilai Kelas Ini &rarr;
+                        Input Nilai Kelas Ini
                     </a>
                 </x-slot>
             @endif

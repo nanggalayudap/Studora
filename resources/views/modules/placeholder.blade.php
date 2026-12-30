@@ -35,7 +35,7 @@
             <div class="shrink-0">
                 <a href="{{ route('dashboard') }}"
                    class="inline-flex h-8 items-center rounded-md border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-subtle">
-                    &larr; Kembali ke Dashboard
+                    Kembali ke Dashboard
                 </a>
             </div>
         </div>

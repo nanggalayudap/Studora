@@ -70,7 +70,7 @@
                         <p class="text-xs text-secondary">Jadwal mingguan semester aktif.</p>
                     </div>
                     <a href="{{ route('academic.schedules') }}" class="text-xs font-medium text-accent hover:underline">
-                        Kelola &rarr;
+                        Kelola
                     </a>
                 </div>
 
@@ -111,7 +111,7 @@
                         <p class="text-xs text-secondary">Prioritas tugas akademik, praktikum, dan agenda pribadi.</p>
                     </div>
                     <a href="{{ route('tasks.index') }}" class="text-xs font-medium text-accent hover:underline">
-                        Buka Tasks &rarr;
+                        Buka Tasks
                     </a>
                 </div>
 
@@ -170,7 +170,7 @@
                         <p class="text-xs text-secondary">Kelas praktikum aktif dan penilaian yang belum lengkap.</p>
                     </div>
                     <a href="{{ route('practicum.overview') }}" class="text-xs font-medium text-accent hover:underline">
-                        Buka Practicum &rarr;
+                        Buka Practicum
                     </a>
                 </div>
 
@@ -221,7 +221,7 @@
             <x-ui.card padding="p-0">
                 <div class="flex items-center justify-between border-b border-line px-5 py-3.5">
                     <h2 class="text-sm font-semibold text-ink">Ringkasan Akademik</h2>
-                    <a href="{{ route('academic.overview') }}" class="text-xs font-medium text-accent hover:underline">Detail &rarr;</a>
+                    <a href="{{ route('academic.overview') }}" class="text-xs font-medium text-accent hover:underline">Detail</a>
                 </div>
                 <dl class="divide-y divide-line px-5 text-sm">
                     <div class="flex items-center justify-between py-2.5">
@@ -251,7 +251,7 @@
             <x-ui.card padding="p-0">
                 <div class="flex items-center justify-between border-b border-line px-5 py-3.5">
                     <h2 class="text-sm font-semibold text-ink">Timer Fokus (Pomodoro)</h2>
-                    <a href="{{ route('pomodoro.index') }}" class="text-xs font-medium text-accent hover:underline">Mulai &rarr;</a>
+                    <a href="{{ route('pomodoro.index') }}" class="text-xs font-medium text-accent hover:underline">Mulai</a>
                 </div>
                 <div class="grid grid-cols-2 divide-x divide-line">
                     <div class="p-4">

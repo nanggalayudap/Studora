@@ -19,9 +19,8 @@
             {{-- Desktop Sidebar --}}
             <aside class="hidden lg:flex lg:w-60 lg:shrink-0 lg:flex-col lg:border-r lg:border-line lg:bg-sidebar">
                 <div class="flex h-14 items-center border-b border-line px-4">
-                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 text-ink">
-                        <x-application-logo class="h-6 w-6 shrink-0 text-accent" />
-                        <span class="text-sm font-semibold tracking-tight">{{ config('app.name', 'Studora') }}</span>
+                    <a href="{{ route('dashboard') }}" class="text-sm font-semibold tracking-tight text-ink">
+                        {{ config('app.name', 'Studora') }}
                     </a>
                 </div>
 
@@ -54,15 +53,11 @@
                        x-transition:leave-end="-translate-x-full"
                        class="relative flex w-64 max-w-[85vw] flex-col border-r border-line bg-sidebar">
                     <div class="flex h-14 items-center justify-between border-b border-line px-4">
-                        <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 text-ink">
-                            <x-application-logo class="h-6 w-6 text-accent" />
-                            <span class="text-sm font-semibold tracking-tight">{{ config('app.name', 'Studora') }}</span>
+                        <a href="{{ route('dashboard') }}" class="text-sm font-semibold tracking-tight text-ink">
+                            {{ config('app.name', 'Studora') }}
                         </a>
-                        <button type="button" @click="mobileSidebarOpen = false" class="rounded-md p-1 text-secondary hover:bg-subtle hover:text-ink">
-                            <span class="sr-only">Tutup menu</span>
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M18 6 6 18M6 6l12 12" />
-                            </svg>
+                        <button type="button" @click="mobileSidebarOpen = false" class="rounded-md px-2 py-1 text-xs text-secondary hover:bg-subtle hover:text-ink">
+                            Tutup
                         </button>
                     </div>
                     @include('layouts.navigation')

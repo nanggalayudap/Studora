@@ -6,7 +6,7 @@
         >
             <x-slot name="actions">
                 <a href="{{ route('academic.courses', ['semester_id' => $course->semester_id]) }}" class="inline-flex h-8 items-center rounded-md border border-line bg-surface px-3 text-xs font-medium text-ink hover:bg-subtle">
-                    &larr; Daftar Mata Kuliah
+                    Daftar Mata Kuliah
                 </a>
             </x-slot>
         </x-ui.page-header>
@@ -40,7 +40,7 @@
         <x-ui.card padding="p-0">
             <div class="flex items-center justify-between border-b border-line px-5 py-3.5">
                 <h2 class="text-sm font-semibold text-ink">Jadwal Kuliah</h2>
-                <a href="{{ route('academic.schedules', ['semester_id' => $course->semester_id]) }}" class="text-xs font-medium text-accent hover:underline">Kelola &rarr;</a>
+                <a href="{{ route('academic.schedules', ['semester_id' => $course->semester_id]) }}" class="text-xs font-medium text-accent hover:underline">Kelola</a>
             </div>
             <div class="p-5">
                 @if ($course->schedules->isEmpty())
@@ -61,7 +61,7 @@
         <x-ui.card padding="p-0">
             <div class="flex items-center justify-between border-b border-line px-5 py-3.5">
                 <h2 class="text-sm font-semibold text-ink">Nilai &amp; Tugas Terkait</h2>
-                <a href="{{ route('academic.grades', ['semester_id' => $course->semester_id]) }}" class="text-xs font-medium text-accent hover:underline">Nilai &rarr;</a>
+                <a href="{{ route('academic.grades', ['semester_id' => $course->semester_id]) }}" class="text-xs font-medium text-accent hover:underline">Nilai</a>
             </div>
 
             <div class="space-y-4 p-5">
@@ -82,7 +82,7 @@
                 <div>
                     <div class="mb-2 flex items-center justify-between">
                         <h3 class="text-xs font-medium text-secondary">Tasks ({{ $course->tasks->count() }})</h3>
-                        <a href="{{ route('tasks.index', ['course_id' => $course->id]) }}" class="text-xs font-medium text-accent hover:underline">Buka Tasks &rarr;</a>
+                        <a href="{{ route('tasks.index', ['course_id' => $course->id]) }}" class="text-xs font-medium text-accent hover:underline">Buka Tasks</a>
                     </div>
                     @if ($course->tasks->isEmpty())
                         <p class="text-xs text-secondary">Belum ada tugas terkait mata kuliah ini.</p>

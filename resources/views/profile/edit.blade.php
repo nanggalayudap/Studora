@@ -7,7 +7,7 @@
             <x-slot name="actions">
                 <a href="{{ route('settings.index') }}"
                    class="inline-flex h-8 items-center rounded-md border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-subtle">
-                    &larr; Kembali ke Pengaturan
+                    Kembali ke Pengaturan
                 </a>
             </x-slot>
         </x-ui.page-header>

@@ -52,7 +52,7 @@
                         <h2 class="text-sm font-semibold text-ink">Riwayat Semester</h2>
                         <p class="text-xs text-secondary">Perkembangan SKS dan IPS per semester (hanya nilai Final).</p>
                     </div>
-                    <a href="{{ route('academic.semesters') }}" class="text-xs font-medium text-accent hover:underline">Kelola &rarr;</a>
+                    <a href="{{ route('academic.semesters') }}" class="text-xs font-medium text-accent hover:underline">Kelola</a>
                 </div>
 
                 <div class="p-5">
@@ -111,7 +111,7 @@
                         <h2 class="text-sm font-semibold text-ink">Mata Kuliah Semester Aktif</h2>
                         <p class="text-xs text-secondary">Daftar mata kuliah beserta status nilai dan jadwalnya.</p>
                     </div>
-                    <a href="{{ route('academic.courses') }}" class="text-xs font-medium text-accent hover:underline">Lihat Semua &rarr;</a>
+                    <a href="{{ route('academic.courses') }}" class="text-xs font-medium text-accent hover:underline">Lihat Semua</a>
                 </div>
 
                 <div class="p-5">
@@ -165,21 +165,17 @@
                     <h2 class="text-sm font-semibold text-ink">Navigasi Cepat Akademik</h2>
                 </div>
                 <div class="divide-y divide-line text-xs">
-                    <a href="{{ route('academic.schedules') }}" class="flex items-center justify-between px-5 py-3 text-ink transition-colors hover:bg-subtle">
-                        <span class="font-medium">Jadwal Kuliah Mingguan</span>
-                        <span class="text-muted">&rarr;</span>
+                    <a href="{{ route('academic.schedules') }}" class="block px-5 py-3 font-medium text-ink transition-colors hover:bg-subtle">
+                        Jadwal Kuliah Mingguan
                     </a>
-                    <a href="{{ route('academic.grades') }}" class="flex items-center justify-between px-5 py-3 text-ink transition-colors hover:bg-subtle">
-                        <span class="font-medium">Nilai &amp; Skala Konversi</span>
-                        <span class="text-muted">&rarr;</span>
+                    <a href="{{ route('academic.grades') }}" class="block px-5 py-3 font-medium text-ink transition-colors hover:bg-subtle">
+                        Nilai &amp; Skala Konversi
                     </a>
-                    <a href="{{ route('academic.gpa-target') }}" class="flex items-center justify-between px-5 py-3 text-ink transition-colors hover:bg-subtle">
-                        <span class="font-medium">Target &amp; Simulasi IPK</span>
-                        <span class="text-muted">&rarr;</span>
+                    <a href="{{ route('academic.gpa-target') }}" class="block px-5 py-3 font-medium text-ink transition-colors hover:bg-subtle">
+                        Target &amp; Simulasi IPK
                     </a>
-                    <a href="{{ route('tasks.index') }}" class="flex items-center justify-between px-5 py-3 text-ink transition-colors hover:bg-subtle">
-                        <span class="font-medium">Tugas &amp; Deadline</span>
-                        <span class="text-muted">&rarr;</span>
+                    <a href="{{ route('tasks.index') }}" class="block px-5 py-3 font-medium text-ink transition-colors hover:bg-subtle">
+                        Tugas &amp; Deadline
                     </a>
                 </div>
             </x-ui.card>

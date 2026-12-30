@@ -15,9 +15,8 @@
     </head>
     <body class="min-h-full bg-canvas font-sans text-ink antialiased">
         <div class="flex min-h-screen flex-col items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
-            <a href="{{ route('home') }}" class="flex items-center gap-2.5 text-ink">
-                <x-application-logo class="h-8 w-8 text-accent" />
-                <span class="text-lg font-semibold tracking-tight">{{ config('app.name', 'Studora') }}</span>
+            <a href="{{ route('home') }}" class="text-lg font-semibold tracking-tight text-ink">
+                {{ config('app.name', 'Studora') }}
             </a>
 
             <div class="mt-6 w-full max-w-sm rounded-lg border border-line bg-surface p-6 sm:p-7">

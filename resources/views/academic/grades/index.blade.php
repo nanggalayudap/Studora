@@ -6,7 +6,7 @@
         >
             <x-slot name="actions">
                 <a href="{{ route('academic.gpa-target') }}" class="inline-flex h-8 items-center rounded-md bg-accent px-3 text-xs font-medium text-white dark:text-[#111315] hover:bg-accent-hover">
-                    Target &amp; Simulasi IPK &rarr;
+                    Target &amp; Simulasi IPK
                 </a>
             </x-slot>
         </x-ui.page-header>
@@ -41,13 +41,9 @@
         <div class="p-4">
             <p class="text-xs font-medium text-secondary">Skala Nilai Default</p>
             <p class="mt-1 truncate text-base font-semibold text-ink">{{ $defaultScale?->name ?? 'Belum ada' }}</p>
-            <p class="mt-0.5 text-xs text-muted">Konversi otomatis angka &rarr; huruf &amp; bobot</p>
+            <p class="mt-0.5 text-xs text-muted">Konversi otomatis angka ke huruf &amp; bobot</p>
         </div>
     </div>
-
-    <x-ui.alert type="info">
-        <strong class="font-semibold">Aturan Perhitungan:</strong> Hanya nilai berstatus <strong class="font-semibold">Final</strong> dengan opsi <em>Masuk IPK</em> aktif yang dihitung ke IPS &amp; IPK. Nilai berstatus <strong class="font-semibold">Draft</strong> diabaikan. Untuk mata kuliah mengulang, sistem tidak menggantikan nilai lama secara otomatis — nonaktifkan centang <em>Masuk IPK</em> pada nilai sebelumnya bila perlu.
-    </x-ui.alert>
 
     {{-- Filter Semester & Tabel Input Nilai --}}
     <x-ui.card padding="p-0">

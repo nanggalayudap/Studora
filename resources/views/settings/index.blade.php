@@ -128,7 +128,7 @@
                 </dl>
                 <div class="border-t border-line px-5 py-3">
                     <a href="{{ route('profile.edit') }}" class="text-xs font-medium text-accent hover:underline">
-                        Ubah profil atau kata sandi &rarr;
+                        Ubah profil atau kata sandi
                     </a>
                 </div>
             </x-ui.card>

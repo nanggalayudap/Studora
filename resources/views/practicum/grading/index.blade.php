@@ -10,7 +10,7 @@
                         Input Nilai
                     </a>
                     <a href="{{ route('practicum.adjustments', ['class_id' => $selectedClass->id]) }}" class="inline-flex h-8 items-center rounded-md border border-line bg-surface px-3 text-xs font-medium text-ink hover:bg-subtle">
-                        Simulasi Katrol &rarr;
+                        Simulasi Katrol
                     </a>
                 </x-slot>
             @endif

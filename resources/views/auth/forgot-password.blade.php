@@ -19,7 +19,7 @@
 
         <div class="flex items-center justify-between pt-1">
             <a href="{{ route('login') }}" class="text-xs text-secondary hover:text-ink">
-                &larr; Kembali ke login
+                Kembali ke login
             </a>
             <x-primary-button>
                 Kirim Tautan

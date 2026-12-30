@@ -37,7 +37,7 @@
             <div class="flex items-center gap-2">
                 <a href="{{ route('calendar.index', ['view' => $viewMode, 'date' => $prevDate, 'category' => $category]) }}"
                    class="inline-flex h-8 items-center rounded-md border border-line bg-surface px-2.5 text-xs font-medium text-ink transition-colors hover:bg-subtle">
-                    &larr; Sebelumnya
+                    Sebelumnya
                 </a>
                 <a href="{{ route('calendar.index', ['view' => $viewMode, 'date' => now()->toDateString(), 'category' => $category]) }}"
                    class="inline-flex h-8 items-center rounded-md border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-subtle">
@@ -45,7 +45,7 @@
                 </a>
                 <a href="{{ route('calendar.index', ['view' => $viewMode, 'date' => $nextDate, 'category' => $category]) }}"
                    class="inline-flex h-8 items-center rounded-md border border-line bg-surface px-2.5 text-xs font-medium text-ink transition-colors hover:bg-subtle">
-                    Berikutnya &rarr;
+                    Berikutnya
                 </a>
                 <span class="ml-2 text-sm font-semibold text-ink">{{ $periodTitle }}</span>
             </div>
@@ -61,12 +61,11 @@
             </form>
         </div>
 
-        {{-- Subtle Legend --}}
         <div class="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3 text-[11px] text-secondary">
-            <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-accent"></span> Jadwal Kuliah / Akademik</span>
-            <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-warning"></span> Deadline Tugas</span>
-            <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-success"></span> Praktikum</span>
-            <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-muted"></span> Sesi Belajar / Pribadi</span>
+            <span class="border-l-2 border-l-accent pl-1.5">Jadwal Kuliah</span>
+            <span class="border-l-2 border-l-warning pl-1.5">Deadline Tugas</span>
+            <span class="border-l-2 border-l-success pl-1.5">Praktikum</span>
+            <span class="border-l-2 border-l-line-strong pl-1.5">Sesi Belajar / Pribadi</span>
         </div>
     </x-ui.card>
 
@@ -88,7 +87,7 @@
                             <div class="min-h-[112px] p-1.5 {{ $cellBg }}">
                                 <div class="mb-1 flex items-center justify-between">
                                     <a href="{{ route('calendar.index', ['view' => 'agenda', 'date' => $cell['date']->toDateString(), 'category' => $category]) }}"
-                                       class="inline-flex h-6 w-6 items-center justify-center rounded-full text-xs tabular-nums {{ $cell['is_today'] ? 'bg-accent font-semibold text-white dark:text-[#111315]' : ($cell['in_month'] ? 'font-medium text-ink hover:bg-subtle' : 'text-muted') }}">
+                                       class="inline-flex h-6 w-6 items-center justify-center rounded text-xs tabular-nums {{ $cell['is_today'] ? 'bg-accent font-semibold text-white dark:text-[#111315]' : ($cell['in_month'] ? 'font-medium text-ink hover:bg-subtle' : 'text-muted') }}">
                                         {{ $cell['date']->day }}
                                     </a>
                                     @if ($cell['items']->isNotEmpty())

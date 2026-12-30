@@ -50,7 +50,7 @@
                         <h2 class="text-sm font-semibold text-ink">Kelas Praktikum Aktif</h2>
                         <p class="text-xs text-secondary">Progres kelengkapan input nilai per kelas.</p>
                     </div>
-                    <a href="{{ route('practicum.classes') }}" class="text-xs font-medium text-accent hover:underline">Lihat Semua &rarr;</a>
+                    <a href="{{ route('practicum.classes') }}" class="text-xs font-medium text-accent hover:underline">Lihat Semua</a>
                 </div>
 
                 <div class="p-5">
@@ -114,25 +114,20 @@
                 <h2 class="text-sm font-semibold text-ink">Alur Manajemen Asprak</h2>
             </div>
             <div class="divide-y divide-line text-xs">
-                <a href="{{ route('practicum.periods') }}" class="flex items-center justify-between px-5 py-3 text-ink transition-colors hover:bg-subtle">
-                    <span>1. Periode Praktikum</span>
-                    <span class="text-muted">&rarr;</span>
+                <a href="{{ route('practicum.periods') }}" class="block px-5 py-3 text-ink transition-colors hover:bg-subtle">
+                    1. Periode Praktikum
                 </a>
-                <a href="{{ route('practicum.subjects') }}" class="flex items-center justify-between px-5 py-3 text-ink transition-colors hover:bg-subtle">
-                    <span>2. Mata Praktikum</span>
-                    <span class="text-muted">&rarr;</span>
+                <a href="{{ route('practicum.subjects') }}" class="block px-5 py-3 text-ink transition-colors hover:bg-subtle">
+                    2. Mata Praktikum
                 </a>
-                <a href="{{ route('practicum.classes') }}" class="flex items-center justify-between px-5 py-3 text-ink transition-colors hover:bg-subtle">
-                    <span>3. Kelas &amp; Enrollment Praktikan</span>
-                    <span class="text-muted">&rarr;</span>
+                <a href="{{ route('practicum.classes') }}" class="block px-5 py-3 text-ink transition-colors hover:bg-subtle">
+                    3. Kelas &amp; Enrollment Praktikan
                 </a>
-                <a href="{{ route('practicum.modules') }}" class="flex items-center justify-between px-5 py-3 text-ink transition-colors hover:bg-subtle">
-                    <span>4. Modul &amp; Komponen Assessment</span>
-                    <span class="text-muted">&rarr;</span>
+                <a href="{{ route('practicum.modules') }}" class="block px-5 py-3 text-ink transition-colors hover:bg-subtle">
+                    4. Modul &amp; Komponen Assessment
                 </a>
-                <a href="{{ route('practicum.scores') }}" class="flex items-center justify-between px-5 py-3 text-ink transition-colors hover:bg-subtle">
-                    <span>5. Matriks Input Nilai</span>
-                    <span class="text-muted">&rarr;</span>
+                <a href="{{ route('practicum.scores') }}" class="block px-5 py-3 text-ink transition-colors hover:bg-subtle">
+                    5. Matriks Input Nilai
                 </a>
             </div>
         </x-ui.card>
