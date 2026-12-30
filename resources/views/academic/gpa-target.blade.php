@@ -1,8 +1,8 @@
 <x-app-layout title="Target & Simulasi IPK">
     <x-slot name="header">
         <x-ui.page-header
-            title="Target &amp; Simulasi IPK"
-            subtitle="Tetapkan target IPK pribadi dan simulasikan kombinasi nilai semester mendatang tanpa mengubah data nyata."
+            title="Target & Simulasi IPK"
+            subtitle="Tetapkan target IPK pribadi dan simulasikan kombinasi nilai semester mendatang."
         />
     </x-slot>
 

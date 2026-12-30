@@ -35,7 +35,7 @@ class EndToEndIntegrationAndSecurityTest extends TestCase
 
         $loginResponse = $this->get(route('login'));
         $loginResponse->assertOk()
-            ->assertSee('localStorage.getItem(\'studora-theme\') || "dark"', false)
+            ->assertSee('<html lang="id" class="h-full dark">', false)
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -154,7 +154,8 @@ class EndToEndIntegrationAndSecurityTest extends TestCase
         $this->actingAs($owner)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Mode Malam')
+            ->assertSee('<html lang="id" class="h-full dark">', false)
+            ->assertDontSee('Ganti Mode Malam')
             ->assertSee('Ganjil 2026/2027')
             ->assertSee('4.00');
 

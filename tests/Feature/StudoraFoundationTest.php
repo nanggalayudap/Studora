@@ -54,8 +54,7 @@ class StudoraFoundationTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Farhan')
-            ->assertSee('Jadwal Kuliah Hari Ini')
-            ->assertDontSee('Studora AI Daily Briefing');
+            ->assertSee('Jadwal Kuliah Hari Ini');
 
         $this->actingAs($user)
             ->get(route('academic.overview'))
@@ -96,7 +95,6 @@ class StudoraFoundationTest extends TestCase
         $this->actingAs($user)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Studora AI Daily Briefing')
             ->assertSee('Pengaturan aplikasi Studora diperbarui.');
     }
 

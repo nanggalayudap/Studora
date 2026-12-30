@@ -1,8 +1,8 @@
 <x-app-layout title="Nilai Akademik & Skala Nilai">
     <x-slot name="header">
         <x-ui.page-header
-            title="Nilai Akademik &amp; Skala Nilai"
-            subtitle="Input nilai mata kuliah (draft/final), hitung IPS &amp; IPK deterministik, dan konfigurasi skala konversi."
+            title="Nilai Akademik & Skala Nilai"
+            subtitle="Input nilai mata kuliah, hitung IPS & IPK, dan atur skala nilai."
         >
             <x-slot name="actions">
                 <a href="{{ route('academic.gpa-target') }}" class="inline-flex h-8 items-center rounded-md bg-accent px-3 text-xs font-medium text-white dark:text-[#111315] hover:bg-accent-hover">

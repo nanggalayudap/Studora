@@ -1,8 +1,8 @@
-<x-app-layout title="Konfigurasi Bobot & Finalisasi Nilai">
+<x-app-layout title="Bobot & Nilai Akhir">
     <x-slot name="header">
         <x-ui.page-header
-            title="Bobot &amp; Nilai Akhir"
-            subtitle="Langkah mudah: isi persentase tiap komponen sampai total tepat 100%, simpan, lalu klik Finalisasi jika semua nilai wajib terisi."
+            title="Bobot & Nilai Akhir"
+            subtitle="Isi persentase tiap komponen sampai total 100%, simpan, lalu klik Finalisasi jika semua nilai wajib sudah terisi."
         >
             @if ($selectedClass)
                 <x-slot name="actions">

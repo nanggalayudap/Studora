@@ -1,8 +1,5 @@
-@php
-    $appTheme = \App\Models\AppSetting::getValue('theme', 'dark');
-@endphp
 <!DOCTYPE html>
-<html lang="id" class="h-full">
+<html lang="id" class="h-full dark">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,16 +9,6 @@
 
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=inter:400,500,600&display=swap" rel="stylesheet" />
-
-        <script>
-            (() => {
-                const stored = localStorage.getItem('studora-theme') || @json($appTheme);
-                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                if (stored === 'dark' || (stored === 'system' && prefersDark)) {
-                    document.documentElement.classList.add('dark');
-                }
-            })();
-        </script>
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles

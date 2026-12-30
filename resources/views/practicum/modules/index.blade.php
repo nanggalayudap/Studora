@@ -1,8 +1,8 @@
 <x-app-layout title="Modul & Komponen Penilaian">
     <x-slot name="header">
         <x-ui.page-header
-            title="Modul &amp; Komponen Penilaian"
-            subtitle="Susun modul praktikum dan komponen assessment secara dinamis per kelas."
+            title="Modul & Komponen Penilaian"
+            subtitle="Susun modul praktikum dan komponen penilaian secara dinamis per kelas."
         >
             @if ($selectedClass)
                 <x-slot name="actions">

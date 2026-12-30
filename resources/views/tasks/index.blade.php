@@ -1,8 +1,8 @@
-<x-app-layout title="Tasks & To-Do">
+<x-app-layout title="Daftar Tugas">
     <x-slot name="header">
         <x-ui.page-header
-            title="Tasks &amp; To-Do"
-            subtitle="Kelola tugas kuliah, praktikum, dan pribadi lengkap dengan prioritas, deadline, dan subtasks."
+            title="Daftar Tugas"
+            subtitle="Kelola tugas kuliah, praktikum, dan pribadi lengkap dengan prioritas, batas waktu, dan rincian tugas."
         >
             <x-slot name="actions">
                 @if ($overdueCount > 0)

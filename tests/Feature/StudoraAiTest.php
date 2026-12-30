@@ -170,11 +170,13 @@ class StudoraAiTest extends TestCase
         });
 
         $conversation = AiConversation::query()->firstOrFail();
+        $assistantMsg = $conversation->messages()->where('role', 'assistant')->firstOrFail();
+        $this->assertContains('get_practicum_class_statistics', $assistantMsg->metadata['tools_used'] ?? []);
+
         $this->actingAs($this->owner)
             ->get(route('ai.index', ['conversation_id' => $conversation->id]))
             ->assertOk()
-            ->assertSee('Ringkasan kelas BD A sudah siap dalam bentuk statistik agregat.')
-            ->assertSee('get_practicum_class_statistics');
+            ->assertSee('Ringkasan kelas BD A sudah siap dalam bentuk statistik agregat.');
     }
 
     public function test_write_tool_stages_preview_and_executes_only_after_explicit_confirmation(): void

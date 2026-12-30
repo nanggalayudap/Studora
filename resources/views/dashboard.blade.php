@@ -21,20 +21,6 @@
         </x-ui.page-header>
     </x-slot>
 
-    {{-- Panduan Pintas untuk Pengguna Baru (bisa disembunyikan) --}}
-    <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-subtle/40 px-4 py-2.5 text-xs">
-        <p class="text-secondary">
-            <span class="font-medium text-ink">Butuh cepat?</span>
-            Atur <a href="{{ route('academic.semesters') }}" class="font-medium text-accent hover:underline">Semester &amp; Kuliah</a>,
-            catat <a href="{{ route('tasks.index') }}" class="font-medium text-accent hover:underline">Tugas</a>,
-            isi <a href="{{ route('practicum.scores') }}" class="font-medium text-accent hover:underline">Nilai Praktikum</a>,
-            atau <a href="{{ route('ai.index') }}" class="font-medium text-accent hover:underline">Tanya AI</a>.
-        </p>
-        <a href="{{ route('calendar.index') }}" class="shrink-0 font-medium text-accent hover:underline">
-            Lihat Kalender Lengkap &rarr;
-        </a>
-    </div>
-
     {{-- Unified Metric Strip (no individual decorative cards) --}}
     <div class="grid grid-cols-1 divide-y divide-line rounded-lg border border-line bg-surface sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
         <a href="{{ route('academic.semesters') }}" class="block p-4 transition-colors hover:bg-subtle/60">
@@ -71,26 +57,6 @@
             </p>
         </a>
     </div>
-
-    {{-- Optional AI Daily Briefing (only shown when AI is enabled) --}}
-    @if ($aiEnabled)
-        <div class="flex flex-col gap-2 rounded-lg border border-line border-l-2 border-l-accent bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <div class="space-y-0.5">
-                <div class="flex items-center gap-2">
-                    <span class="text-xs font-semibold text-ink">Studora AI Daily Briefing</span>
-                    @unless($openRouterConfigured)
-                        <x-ui.badge variant="warning">API Key belum diatur</x-ui.badge>
-                    @endunless
-                </div>
-                <p class="text-xs text-secondary">
-                    Gunakan Studora AI untuk analisis IPS/IPK, evaluasi agregat praktikum teranonimisasi, dan prioritas agenda harian.
-                </p>
-            </div>
-            <a href="{{ route('ai.index') }}" class="shrink-0 text-xs font-medium text-accent hover:underline">
-                Buka Studora AI &rarr;
-            </a>
-        </div>
-    @endif
 
     {{-- Main Workspace Grid --}}
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">

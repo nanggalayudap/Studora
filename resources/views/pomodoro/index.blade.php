@@ -146,9 +146,6 @@
                             </form>
                         </div>
 
-                        <p class="mt-5 text-[11px] text-muted">
-                            Menutup tab tidak otomatis menyelesaikan sesi; waktu dihitung konsisten dari database saat diselesaikan.
-                        </p>
                     </div>
                 @else
                     <div class="py-4">

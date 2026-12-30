@@ -1,8 +1,8 @@
 <x-app-layout title="Studora AI">
     <x-slot name="header">
         <x-ui.page-header
-            title="Studora AI Workspace"
-            subtitle="Asisten analitik akademik, praktikum teranonimisasi, produktivitas, dan penyusun draft evaluasi berbasis OpenRouter."
+            title="Tanya AI"
+            subtitle="Asisten untuk rangkuman kuliah, praktikum, tugas, dan jadwal."
         >
             <x-slot name="actions">
                 <form method="POST" action="{{ route('ai.toggle') }}">
@@ -14,10 +14,6 @@
                         {{ $aiEnabled ? 'Nonaktifkan AI' : 'Aktifkan AI' }}
                     </button>
                 </form>
-                <a href="{{ route('settings.index') }}"
-                   class="inline-flex h-8 items-center rounded-md border border-line bg-surface px-3 text-xs font-medium text-ink transition-colors hover:bg-subtle">
-                    Model &amp; Pengaturan
-                </a>
             </x-slot>
         </x-ui.page-header>
     </x-slot>
@@ -33,16 +29,6 @@
                     <li>{{ $error }}</li>
                 @endforeach
             </ul>
-        </x-ui.alert>
-    @endif
-
-    @if (! $aiEnabled)
-        <x-ui.alert type="warning" class="mb-4">
-            Studora AI saat ini dalam status <strong>nonaktif</strong>. Aktifkan melalui tombol di kanan atas atau di halaman Pengaturan untuk mulai mengirim prompt.
-        </x-ui.alert>
-    @elseif (! $openRouterConfigured)
-        <x-ui.alert type="warning" class="mb-4">
-            <code>OPENROUTER_API_KEY</code> belum diatur pada file <code>.env</code> server. Tambahkan API key OpenRouter di <code>.env</code> untuk terhubung ke model (riwayat chat &amp; pratinjau kontrol tetap tersedia).
         </x-ui.alert>
     @endif
 
@@ -99,16 +85,6 @@
                     </div>
                 @endif
             </x-ui.card>
-
-            <x-ui.card>
-                <h2 class="text-xs font-semibold uppercase tracking-wider text-secondary">Batasan &amp; Privasi</h2>
-                <ul class="mt-2 space-y-1.5 text-[11px] text-secondary">
-                    <li>• API key hanya diproses di backend Laravel.</li>
-                    <li>• Data praktikan dikirim teranonimisasi (tanpa NIM/nama/nilai individu).</li>
-                    <li>• Perhitungan IPS, IPK, &amp; nilai akhir selalu dihitung Laravel, bukan AI.</li>
-                    <li>• Aksi tulis (buat task/jadwal) wajib konfirmasi pemilik.</li>
-                </ul>
-            </x-ui.card>
         </div>
 
         {{-- Main Workspace --}}
@@ -117,17 +93,13 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
                     <div>
                         <h2 class="text-sm font-semibold text-ink">
-                            {{ $activeConversation ? $activeConversation->title : 'Workspace Asisten Studora' }}
+                            {{ $activeConversation ? $activeConversation->title : 'Percakapan' }}
                         </h2>
-                        <p class="mt-0.5 text-xs text-secondary">
-                            Model aktif: <span class="font-mono font-medium text-ink">{{ $activeConversation?->model_name ?: $activeModel }}</span>
-                            • Ketersediaan &amp; limit model gratis dapat berubah mengikuti kebijakan OpenRouter.
+                        <p class="mt-0.5 font-mono text-xs text-secondary">
+                            {{ $activeConversation?->model_name ?: $activeModel }}
                         </p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <x-ui.badge variant="{{ $aiEnabled ? 'success' : 'neutral' }}">
-                            {{ $aiEnabled ? 'AI Aktif' : 'AI Nonaktif' }}
-                        </x-ui.badge>
                         @if ($activeConversation)
                             <x-ui.badge variant="primary">{{ $activeConversation->modeLabel() }}</x-ui.badge>
                         @endif
@@ -179,23 +151,13 @@
 
                                 <div class="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink">{{ $msg->content }}</div>
 
-                                @if ($toolsUsed !== [])
-                                    <div class="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-line pt-2 text-[10px] text-secondary">
-                                        <span>Data tervalidasi dari Laravel:</span>
-                                        @foreach ($toolsUsed as $toolName)
-                                            <code class="rounded border border-line bg-subtle px-1.5 py-0.5 text-[10px]">{{ $toolName }}</code>
-                                        @endforeach
-                                    </div>
-                                @endif
-
                                 @if (! $isUser && ! $isToolLog && $activeConversation->assistant_mode === 'report')
                                     <div class="mt-2.5 border-t border-line pt-2" x-data="{ editing: false }">
                                         <button type="button" @click="editing = !editing" class="text-[11px] font-medium text-accent hover:underline">
-                                            <span x-text="editing ? 'Tutup Editor Draft' : 'Tinjau & Sunting Draft'"></span>
+                                            <span x-text="editing ? 'Tutup Editor Draft' : 'Sunting Draft'"></span>
                                         </button>
                                         <div x-show="editing" class="mt-2">
                                             <textarea rows="6" class="block w-full text-xs">{{ $msg->content }}</textarea>
-                                            <p class="mt-1 text-[10px] text-muted">Sunting seperlunya sebelum menyalin draft. Export dokumen resmi tetap dilakukan melalui menu Export Laporan.</p>
                                         </div>
                                     </div>
                                 @endif
@@ -283,15 +245,12 @@
                               placeholder="Tulis pertanyaan akademik, analisis praktikum, perencanaan tugas, atau permintaan draft laporan..."
                               class="block w-full">{{ old('prompt') }}</textarea>
 
-                    <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-[11px] text-muted" x-show="!submitting">
-                            Tekan Kirim untuk memproses via backend Laravel &amp; OpenRouter.
-                        </span>
+                    <div class="mt-3 flex flex-wrap items-center justify-end gap-2">
                         <span class="text-[11px] font-medium text-accent" x-show="submitting" style="display: none;">
-                            Memproses permintaan dan memverifikasi data melalui backend Laravel...
+                            Memproses...
                         </span>
                         <x-primary-button type="submit" x-bind:disabled="submitting">
-                            Kirim Prompt
+                            Kirim
                         </x-primary-button>
                     </div>
                 </form>

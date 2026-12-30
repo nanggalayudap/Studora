@@ -7,28 +7,7 @@
 @source '../../storage/framework/views/*.php';
 @source '../views/**/*.blade.php';
 
-:root {
-    color-scheme: light;
-    --bg-canvas: #F8F9FA;
-    --bg-sidebar: #FFFFFF;
-    --bg-surface: #FFFFFF;
-    --bg-subtle: #F1F3F5;
-    --text-primary: #202124;
-    --text-secondary: #6B7280;
-    --text-muted: #9CA3AF;
-    --border-default: #E5E7EB;
-    --border-strong: #D1D5DB;
-    --accent: #465B78;
-    --accent-hover: #354760;
-    --accent-soft: #EEF2F6;
-    --success: #477A62;
-    --success-soft: #EEF5F1;
-    --warning: #A77B3E;
-    --warning-soft: #FBF6EE;
-    --danger: #B85C5C;
-    --danger-soft: #FAF0F0;
-}
-
+:root,
 .dark {
     color-scheme: dark;
     --bg-canvas: #111315;
@@ -74,42 +53,60 @@
 }
 
 @layer base {
+    html,
     body {
         background-color: var(--bg-canvas);
         color: var(--text-primary);
     }
+}
 
-    input[type='text'],
-    input[type='email'],
-    input[type='password'],
-    input[type='number'],
-    input[type='search'],
-    input[type='date'],
-    input[type='time'],
-    input[type='datetime-local'],
-    select,
-    textarea {
-        background-color: var(--bg-surface);
-        border-color: var(--border-default);
-        color: var(--text-primary);
-        border-radius: 0.375rem;
-        font-size: 0.875rem;
-        line-height: 1.25rem;
-    }
+/* Override @tailwindcss/forms light defaults so every input, select, and textarea stays dark */
+input[type='text'],
+input[type='email'],
+input[type='password'],
+input[type='number'],
+input[type='search'],
+input[type='date'],
+input[type='time'],
+input[type='datetime-local'],
+select,
+textarea {
+    background-color: var(--bg-surface) !important;
+    border-color: var(--border-default) !important;
+    color: var(--text-primary) !important;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
 
-    input[type='text']:focus,
-    input[type='email']:focus,
-    input[type='password']:focus,
-    input[type='number']:focus,
-    input[type='search']:focus,
-    input[type='date']:focus,
-    input[type='time']:focus,
-    input[type='datetime-local']:focus,
-    select:focus,
-    textarea:focus {
-        border-color: var(--accent);
-        --tw-ring-color: var(--accent);
-    }
+input::placeholder,
+textarea::placeholder {
+    color: var(--text-muted) !important;
+}
+
+select option {
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+    background-color: var(--bg-surface);
+    border-color: var(--border-strong);
+}
+
+input[type='text']:focus,
+input[type='email']:focus,
+input[type='password']:focus,
+input[type='number']:focus,
+input[type='search']:focus,
+input[type='date']:focus,
+input[type='time']:focus,
+input[type='datetime-local']:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--accent) !important;
+    --tw-ring-color: var(--accent) !important;
 }
 
 [x-cloak] {

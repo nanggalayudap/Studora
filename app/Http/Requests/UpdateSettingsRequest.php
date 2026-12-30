@@ -25,7 +25,7 @@ class UpdateSettingsRequest extends FormRequest
     {
         return [
             'timezone' => ['required', 'string', Rule::in(['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura', 'UTC'])],
-            'theme' => ['required', 'string', Rule::in(['light', 'dark', 'system'])],
+            'theme' => ['nullable', 'string', Rule::in(['dark'])],
             'ai_enabled' => ['nullable', 'boolean'],
             'ai_model' => ['nullable', 'string', 'max:120'],
             'practicum_default_max_score' => ['required', 'integer', 'min:1', 'max:1000'],

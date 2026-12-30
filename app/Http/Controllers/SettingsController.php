@@ -51,7 +51,7 @@ class SettingsController extends Controller
 
         DB::transaction(function () use ($validated, $request): void {
             AppSetting::setValue('timezone', $validated['timezone'], 'string');
-            AppSetting::setValue('theme', $validated['theme'], 'string');
+            AppSetting::setValue('theme', 'dark', 'string');
             AppSetting::setValue('ai_enabled', $request->boolean('ai_enabled'), 'boolean');
             AppSetting::setValue('ai_model', trim((string) ($validated['ai_model'] ?? '')) ?: null, 'string');
             AppSetting::setValue('practicum_default_max_score', (int) $validated['practicum_default_max_score'], 'integer');
