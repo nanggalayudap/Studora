@@ -3,7 +3,6 @@
 namespace App\Services\Productivity;
 
 use App\Models\ActivityLog;
-use App\Models\Assessment;
 use App\Models\CalendarEvent;
 use App\Models\ClassSchedule;
 use App\Models\Module;
@@ -149,13 +148,13 @@ class CalendarService
             }
         }
 
-        // 3. Canonical Practicum Modules & Assessments with scheduled_at inside range
+        // 3. Canonical Practicum Modules with scheduled_at inside range
         if ($wants('practicum_schedule')) {
             $modules = Module::query()
                 ->whereNotNull('scheduled_at')
                 ->whereBetween('scheduled_at', [$start->toDateString(), $end->toDateString()])
                 ->whereHas('practicumClass.subject.period', fn ($q) => $q->whereIn('status', ['active', 'planned']))
-                ->with('practicumClass.subject')
+                ->with(['practicumClass.subject'])
                 ->get();
 
             foreach ($modules as $module) {
@@ -176,36 +175,6 @@ class CalendarService
                     'is_editable' => false,
                     'is_completed' => $module->status === 'completed',
                     'route_url' => route('practicum.modules', ['class_id' => $module->practicum_class_id]),
-                    'event_model' => null,
-                ]);
-            }
-
-            $assessments = Assessment::query()
-                ->whereNotNull('scheduled_at')
-                ->whereBetween('scheduled_at', [$start->toDateString(), $end->toDateString()])
-                ->where('status', 'active')
-                ->whereHas('practicumClass.subject.period', fn ($q) => $q->whereIn('status', ['active', 'planned']))
-                ->with('practicumClass.subject')
-                ->get();
-
-            foreach ($assessments as $assessment) {
-                $startsAt = $assessment->scheduled_at->copy()->setTime(10, 0);
-                $items->push([
-                    'uid' => 'ass-'.$assessment->id,
-                    'source' => 'practicum_assessment',
-                    'source_id' => $assessment->id,
-                    'category' => 'practicum_schedule',
-                    'category_label' => 'Praktikum ('.$assessment->typeLabel().')',
-                    'title' => "{$assessment->practicumClass->name}: {$assessment->name}",
-                    'description' => $assessment->practicumClass->subject->name,
-                    'location' => $assessment->practicumClass->room,
-                    'starts_at' => $startsAt,
-                    'ends_at' => null,
-                    'date_key' => $startsAt->toDateString(),
-                    'time_label' => $assessment->typeLabel(),
-                    'is_editable' => false,
-                    'is_completed' => false,
-                    'route_url' => route('practicum.scores', ['class_id' => $assessment->practicum_class_id]),
                     'event_model' => null,
                 ]);
             }

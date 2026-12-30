@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\AppSetting;
+use App\Models\Assessment;
 use App\Models\CalendarEvent;
 use App\Models\ClassSchedule;
 use App\Models\Course;
@@ -76,12 +77,20 @@ class CalendarAndPomodoroTest extends TestCase
         $period = PracticumPeriod::query()->create(['name' => 'Ganjil', 'academic_year' => '2026/2027', 'status' => 'active']);
         $subject = PracticumSubject::query()->create(['practicum_period_id' => $period->id, 'name' => 'Prak Jarkom']);
         $pClass = PracticumClass::query()->create(['practicum_subject_id' => $subject->id, 'name' => 'JK A', 'room' => 'Lab Jarkom']);
-        Module::query()->create([
+        $mod1 = Module::query()->create([
             'practicum_class_id' => $pClass->id,
             'module_number' => 1,
             'name' => 'Subnetting IPv4',
             'scheduled_at' => '2026-10-05',
             'sort_order' => 1,
+        ]);
+        Assessment::query()->create([
+            'practicum_class_id' => $pClass->id,
+            'module_id' => $mod1->id,
+            'name' => 'Pretest Subnetting',
+            'assessment_type' => 'pretest',
+            'max_score' => 100,
+            'status' => 'active',
         ]);
 
         // Create custom study session via HTTP
