@@ -134,9 +134,9 @@ Empat modul utama:
 - [x] Write tools lanjutan dengan preview + konfirmasi eksplisit
 - [x] Unit & Feature tests AI, privasi, Calendar, Pomodoro
 
-### Fase 6 — Integration, Testing & Deployment
-- [ ] Audit keamanan menyeluruh (CSRF, auth, secret scanning, headers, session cookies)
-- [ ] Optimasi query (eager loading, indexing PostgreSQL)
-- [ ] Pengujian responsivitas desktop & mobile
-- [ ] Prosedur backup & uji restore PostgreSQL
-- [ ] Dokumentasi deployment & user guide ringkas
+### Fase 6 — Integration, Testing & Deployment ✅
+- [x] Audit keamanan menyeluruh (CSRF, auth, secret scanning, security headers middleware, session cookies, registration lock)
+- [x] Optimasi & verifikasi integrasi end-to-end serta `studora:verify-health`
+- [x] Pengujian responsivitas UI sesuai `DESIGN_GUIDELINES.md`
+- [x] Prosedur backup (`pg_dump` + `studora:backup-json`) & uji restore PostgreSQL terdokumentasi
+- [x] Dokumentasi deployment & user guide ringkas (`docs/DEPLOYMENT_AND_USER_GUIDE.md`)

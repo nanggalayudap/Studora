@@ -396,7 +396,7 @@ class AiToolRegistryService
         $lowCourses = Course::query()
             ->with(['semester', 'grade'])
             ->get()
-            ->filter(fn (Course $c): bool => $c->grade !== null && ! $c->grade->is_draft && $c->grade->grade_point !== null && (float) $c->grade->grade_point < 3.0)
+            ->filter(fn (Course $c): bool => $c->grade !== null && $c->grade->status === 'final' && $c->grade->grade_point !== null && (float) $c->grade->grade_point < 3.0)
             ->sortBy(fn (Course $c): float => (float) $c->grade->grade_point)
             ->take(8)
             ->map(fn (Course $c): array => [
