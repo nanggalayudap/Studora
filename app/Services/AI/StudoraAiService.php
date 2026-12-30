@@ -63,11 +63,16 @@ class StudoraAiService
         $usedTools = [];
         $pendingActions = [];
         $finalText = '';
-        $resolvedModel = $this->openRouter->activeModel($modelOverride);
+        $preferredModel = ($modelOverride !== null && trim($modelOverride) !== '' && trim($modelOverride) !== 'auto')
+            ? trim($modelOverride)
+            : null;
+        $resolvedModel = null;
+        $attemptedModels = [];
 
         for ($round = 0; $round < self::MAX_TOOL_ROUNDS; $round++) {
-            $response = $this->openRouter->chatCompletion($messages, $tools, $resolvedModel);
+            $response = $this->openRouter->chatCompletion($messages, $tools, $resolvedModel ?? $preferredModel);
             $resolvedModel = $response['model'];
+            $attemptedModels = array_values(array_unique(array_merge($attemptedModels, $response['attempted_models'])));
 
             if ($response['tool_calls'] === []) {
                 $finalText = $response['content'];
@@ -158,13 +163,18 @@ class StudoraAiService
             $finalText .= "\n\nCatatan: Teks di atas adalah draft evaluasi naratif. Harap tinjau kembali sebelum digunakan; export resmi tetap dilakukan lewat menu Export Praktikum.";
         }
 
-        $conversation->update(['model_name' => $resolvedModel]);
+        if ($preferredModel !== null) {
+            $conversation->update(['model_name' => $preferredModel]);
+        } else {
+            $conversation->touch();
+        }
 
         return $conversation->messages()->create([
             'role' => 'assistant',
             'content' => $finalText,
             'metadata' => [
                 'model' => $resolvedModel,
+                'attempted_models' => $attemptedModels,
                 'tools_used' => array_values(array_unique($usedTools)),
                 'pending_actions' => $pendingActions,
             ],

@@ -39,6 +39,10 @@ return [
         'api_key' => env('OPENROUTER_API_KEY'),
         'base_url' => env('OPENROUTER_BASE_URL', 'https://openrouter.ai/api/v1'),
         'model' => env('OPENROUTER_MODEL'),
+        'models' => array_values(array_filter(array_map('trim', explode(',', (string) env(
+            'OPENROUTER_FALLBACK_MODELS',
+            'openrouter/free,meta-llama/llama-3.3-70b-instruct:free,qwen/qwen-2.5-72b-instruct:free,google/gemini-2.0-flash-exp:free,deepseek/deepseek-chat-v3-0324:free,mistralai/mistral-small-3.1-24b-instruct:free'
+        ))))),
     ],
 
 ];

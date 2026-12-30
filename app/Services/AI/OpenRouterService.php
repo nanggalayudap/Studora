@@ -9,21 +9,33 @@ use Illuminate\Support\Facades\Http;
 class OpenRouterService
 {
     /**
-     * Preset models selectable in Settings & Studora AI (never hardcoded as immutable).
+     * Preset models selectable in Settings & Studora AI (merged with config('services.openrouter.models')).
      *
      * @return array<string, string>
      */
     public static function presetModels(): array
     {
-        return [
-            'openrouter/free' => 'OpenRouter Auto Free Router (Gratis, batas & ketersediaan dinamis)',
-            'meta-llama/llama-3.3-70b-instruct:free' => 'Llama 3.3 70B Instruct (Free Tier)',
-            'qwen/qwen-2.5-72b-instruct:free' => 'Qwen 2.5 72B Instruct (Free Tier)',
-            'google/gemini-2.0-flash-exp:free' => 'Gemini 2.0 Flash Experimental (Free Tier)',
-            'deepseek/deepseek-chat-v3-0324:free' => 'DeepSeek V3 0324 (Free Tier)',
-            'openai/gpt-4o-mini' => 'OpenAI GPT-4o Mini (Berbayar / Kredit OpenRouter)',
-            'anthropic/claude-3.5-haiku' => 'Claude 3.5 Haiku (Berbayar / Kredit OpenRouter)',
+        $catalog = [
+            'openrouter/free' => 'OpenRouter Auto Free Router (Gratis)',
+            'meta-llama/llama-3.3-70b-instruct:free' => 'Llama 3.3 70B Instruct (Gratis)',
+            'qwen/qwen-2.5-72b-instruct:free' => 'Qwen 2.5 72B Instruct (Gratis)',
+            'google/gemini-2.0-flash-exp:free' => 'Gemini 2.0 Flash Experimental (Gratis)',
+            'deepseek/deepseek-chat-v3-0324:free' => 'DeepSeek V3 0324 (Gratis)',
+            'mistralai/mistral-small-3.1-24b-instruct:free' => 'Mistral Small 3.1 24B (Gratis)',
+            'openai/gpt-4o-mini' => 'OpenAI GPT-4o Mini (Kredit OpenRouter)',
+            'anthropic/claude-3.5-haiku' => 'Claude 3.5 Haiku (Kredit OpenRouter)',
         ];
+
+        $configuredList = config('services.openrouter.models', []);
+        if (is_array($configuredList)) {
+            foreach ($configuredList as $modelId) {
+                if (is_string($modelId) && trim($modelId) !== '' && ! array_key_exists(trim($modelId), $catalog)) {
+                    $catalog[trim($modelId)] = 'Konfigurasi Server';
+                }
+            }
+        }
+
+        return $catalog;
     }
 
     public function isConfigured(): bool
@@ -31,25 +43,64 @@ class OpenRouterService
         return filled(config('services.openrouter.api_key'));
     }
 
+    /**
+     * Ordered array of candidate models so requests never depend on a single hardcoded model.
+     *
+     * @return array<int, string>
+     */
+    public function candidateModels(?string $preferred = null): array
+    {
+        $candidates = [];
+
+        $add = static function (?string $model) use (&$candidates): void {
+            if ($model === null) {
+                return;
+            }
+            $trimmed = trim($model);
+            if ($trimmed === '' || $trimmed === 'auto' || in_array($trimmed, $candidates, true)) {
+                return;
+            }
+            $candidates[] = $trimmed;
+        };
+
+        // 1. Explicit conversation/prompt preference (tried first, still falls back if busy)
+        $add($preferred);
+
+        // 2. Saved application preference
+        $settingModel = (string) AppSetting::getValue('ai_model', '');
+        $add($settingModel);
+
+        // 3. Optional primary model from .env
+        $envModel = (string) config('services.openrouter.model', '');
+        $add($envModel);
+
+        // 4. Configured fallback pool array from config/services.php
+        $configuredPool = config('services.openrouter.models', []);
+        if (is_array($configuredPool)) {
+            foreach ($configuredPool as $poolModel) {
+                $add(is_string($poolModel) ? $poolModel : null);
+            }
+        }
+
+        // 5. Free tier models from preset catalog as final fallback safety net
+        foreach (array_keys(self::presetModels()) as $presetId) {
+            if (str_contains($presetId, ':free') || $presetId === 'openrouter/free') {
+                $add($presetId);
+            }
+        }
+
+        return $candidates;
+    }
+
     public function activeModel(?string $override = null): string
     {
-        if ($override !== null && trim($override) !== '') {
-            return trim($override);
-        }
+        $candidates = $this->candidateModels($override);
 
-        $configuredSetting = (string) AppSetting::getValue('ai_model', '');
-
-        if ($configuredSetting !== '') {
-            return $configuredSetting;
-        }
-
-        $envModel = (string) config('services.openrouter.model', '');
-
-        return $envModel !== '' ? $envModel : 'openrouter/free';
+        return $candidates[0] ?? 'openrouter/free';
     }
 
     /**
-     * Send a chat completion request strictly from the Laravel backend.
+     * Send a chat completion request strictly from the Laravel backend with automatic multi-model fallback.
      *
      * @param  array<int, array<string, mixed>>  $messages
      * @param  array<int, array<string, mixed>>  $tools
@@ -57,8 +108,11 @@ class OpenRouterService
      *     content: string,
      *     tool_calls: array<int, array{id: string, name: string, arguments: array<string, mixed>}>,
      *     model: string,
+     *     attempted_models: array<int, string>,
      *     usage: array<string, mixed>
      * }
+     *
+     * @throws OpenRouterException
      */
     public function chatCompletion(array $messages, array $tools = [], ?string $modelOverride = null): array
     {
@@ -69,87 +123,101 @@ class OpenRouterService
         }
 
         $baseUrl = rtrim((string) config('services.openrouter.base_url', 'https://openrouter.ai/api/v1'), '/');
-        $model = $this->activeModel($modelOverride);
+        $candidates = $this->candidateModels($modelOverride);
+        $attempted = [];
+        $lastErrorMessage = 'Semua model OpenRouter sedang sibuk atau tidak tersedia.';
 
-        $payload = [
-            'model' => $model,
-            'messages' => $messages,
-            'temperature' => 0.3,
-            'max_tokens' => 1400,
-        ];
+        foreach ($candidates as $model) {
+            $attempted[] = $model;
 
-        if ($tools !== []) {
-            $payload['tools'] = $tools;
-            $payload['tool_choice'] = 'auto';
-        }
+            $payload = [
+                'model' => $model,
+                'messages' => $messages,
+                'temperature' => 0.3,
+                'max_tokens' => 1400,
+            ];
 
-        try {
-            $response = Http::withToken($apiKey)
-                ->acceptJson()
-                ->withHeaders([
-                    'HTTP-Referer' => config('app.url', 'http://localhost'),
-                    'X-Title' => 'Studora',
-                ])
-                ->timeout(35)
-                ->post("{$baseUrl}/chat/completions", $payload);
-        } catch (ConnectionException) {
-            throw new OpenRouterException('Koneksi ke OpenRouter timeout atau tidak dapat dijangkau. Silakan coba lagi.');
-        }
+            if ($tools !== []) {
+                $payload['tools'] = $tools;
+                $payload['tool_choice'] = 'auto';
+            }
 
-        if ($response->status() === 401 || $response->status() === 403) {
-            throw new OpenRouterException('Kredensial OpenRouter ditolak. Periksa OPENROUTER_API_KEY di .env.');
-        }
+            try {
+                $response = Http::withToken($apiKey)
+                    ->acceptJson()
+                    ->withHeaders([
+                        'HTTP-Referer' => config('app.url', 'http://localhost'),
+                        'X-Title' => 'Studora',
+                    ])
+                    ->timeout(25)
+                    ->post("{$baseUrl}/chat/completions", $payload);
+            } catch (ConnectionException) {
+                $lastErrorMessage = "Model '{$model}' timeout saat dihubungi.";
 
-        if ($response->status() === 429) {
-            throw new OpenRouterException('Batas permintaan (rate limit) OpenRouter tercapai. Tunggu beberapa saat atau ganti model pada Pengaturan.');
-        }
-
-        if ($response->status() === 404 || $response->status() === 400) {
-            $providerMsg = (string) ($response->json('error.message') ?? 'Model atau parameter tidak tersedia.');
-
-            throw new OpenRouterException("Permintaan ke model '{$model}' gagal: {$providerMsg}");
-        }
-
-        if (! $response->successful()) {
-            throw new OpenRouterException("Layanan OpenRouter sedang bermasalah (HTTP {$response->status()}).");
-        }
-
-        $data = $response->json();
-        $choice = $data['choices'][0]['message'] ?? null;
-
-        if (! is_array($choice)) {
-            throw new OpenRouterException('OpenRouter mengembalikan respons kosong tanpa konten.');
-        }
-
-        $content = trim((string) ($choice['content'] ?? ''));
-        $rawToolCalls = is_array($choice['tool_calls'] ?? null) ? $choice['tool_calls'] : [];
-        $parsedToolCalls = [];
-
-        foreach ($rawToolCalls as $call) {
-            if (! is_array($call)) {
                 continue;
             }
 
-            $name = (string) ($call['function']['name'] ?? '');
-            $argsJson = (string) ($call['function']['arguments'] ?? '{}');
-            $decodedArgs = json_decode($argsJson, true);
+            if ($response->status() === 401 || $response->status() === 403) {
+                throw new OpenRouterException('Kredensial OpenRouter ditolak. Periksa OPENROUTER_API_KEY di .env.');
+            }
 
-            $parsedToolCalls[] = [
-                'id' => (string) ($call['id'] ?? 'call_'.uniqid()),
-                'name' => $name,
-                'arguments' => is_array($decodedArgs) ? $decodedArgs : [],
+            if ($response->status() === 429) {
+                $lastErrorMessage = "Batas permintaan (rate limit) tercapai pada model '{$model}'.";
+
+                continue;
+            }
+
+            if (! $response->successful()) {
+                $providerMsg = (string) ($response->json('error.message') ?? "HTTP {$response->status()}");
+                $lastErrorMessage = "Model '{$model}' gagal merespons: {$providerMsg}";
+
+                continue;
+            }
+
+            $data = $response->json();
+            $choice = $data['choices'][0]['message'] ?? null;
+
+            if (! is_array($choice)) {
+                $lastErrorMessage = "Model '{$model}' mengembalikan respons kosong.";
+
+                continue;
+            }
+
+            $content = trim((string) ($choice['content'] ?? ''));
+            $rawToolCalls = is_array($choice['tool_calls'] ?? null) ? $choice['tool_calls'] : [];
+            $parsedToolCalls = [];
+
+            foreach ($rawToolCalls as $call) {
+                if (! is_array($call)) {
+                    continue;
+                }
+
+                $name = (string) ($call['function']['name'] ?? '');
+                $argsJson = (string) ($call['function']['arguments'] ?? '{}');
+                $decodedArgs = json_decode($argsJson, true);
+
+                $parsedToolCalls[] = [
+                    'id' => (string) ($call['id'] ?? 'call_'.uniqid()),
+                    'name' => $name,
+                    'arguments' => is_array($decodedArgs) ? $decodedArgs : [],
+                ];
+            }
+
+            if ($content === '' && $parsedToolCalls === []) {
+                $lastErrorMessage = "Model '{$model}' mengembalikan respons kosong.";
+
+                continue;
+            }
+
+            return [
+                'content' => $content,
+                'tool_calls' => $parsedToolCalls,
+                'model' => (string) ($data['model'] ?? $model),
+                'attempted_models' => $attempted,
+                'usage' => is_array($data['usage'] ?? null) ? $data['usage'] : [],
             ];
         }
 
-        if ($content === '' && $parsedToolCalls === []) {
-            throw new OpenRouterException('Model mengembalikan respons kosong. Silakan ulangi atau pilih model lain.');
-        }
-
-        return [
-            'content' => $content,
-            'tool_calls' => $parsedToolCalls,
-            'model' => (string) ($data['model'] ?? $model),
-            'usage' => is_array($data['usage'] ?? null) ? $data['usage'] : [],
-        ];
+        throw new OpenRouterException($lastErrorMessage.' Semua model alternatif telah dicoba ('.count($attempted).' model).');
     }
 }

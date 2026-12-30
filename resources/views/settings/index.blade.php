@@ -64,6 +64,9 @@
                         <div>
                             <x-input-label for="ai_model" value="Model AI" />
                             <select id="ai_model" name="ai_model" class="mt-1 block h-9 w-full font-mono text-xs">
+                                <option value="" @selected(old('ai_model', $settings['ai_model']) === '' || old('ai_model', $settings['ai_model']) === 'auto')>
+                                    Otomatis (Fallback Dinamis)
+                                </option>
                                 @foreach ($presetModels as $modelId => $modelDesc)
                                     <option value="{{ $modelId }}" @selected(old('ai_model', $settings['ai_model']) === $modelId)>
                                         {{ $modelId }} — {{ $modelDesc }}

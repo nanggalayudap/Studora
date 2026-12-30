@@ -96,7 +96,7 @@
                             {{ $activeConversation ? $activeConversation->title : 'Percakapan' }}
                         </h2>
                         <p class="mt-0.5 font-mono text-xs text-secondary">
-                            {{ $activeConversation?->model_name ?: $activeModel }}
+                            {{ $activeConversation?->model_name ?: 'Otomatis (Fallback: '.implode(', ', array_slice($fallbackModels, 0, 3)).'...)' }}
                         </p>
                     </div>
                     <div class="flex items-center gap-2">
@@ -228,7 +228,7 @@
                         </div>
                         <div>
                             <select name="model_name" class="block h-8 w-full font-mono text-xs">
-                                <option value="">Default Sistem ({{ $activeModel }})</option>
+                                <option value="">Otomatis (Fallback Dinamis)</option>
                                 @foreach ($presetModels as $modelId => $modelDesc)
                                     <option value="{{ $modelId }}" @selected(old('model_name', $activeConversation?->model_name) === $modelId)>
                                         {{ $modelId }} — {{ $modelDesc }}

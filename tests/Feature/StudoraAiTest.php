@@ -242,4 +242,68 @@ class StudoraAiTest extends TestCase
             'status' => 'todo',
         ]);
     }
+
+    public function test_ai_automatically_falls_back_across_model_array_when_busy_and_controller_never_locks_model(): void
+    {
+        config([
+            'services.openrouter.api_key' => 'sk-or-test-key',
+            'services.openrouter.model' => null,
+            'services.openrouter.models' => [
+                'model/primary-busy:free',
+                'model/secondary-down:free',
+                'model/healthy-fallback:free',
+            ],
+        ]);
+        AppSetting::setValue('ai_enabled', true, 'boolean');
+
+        // Creating a conversation without choosing a model leaves model_name null (dynamic selection)
+        $this->actingAs($this->owner)
+            ->post(route('ai.conversations.store'), ['assistant_mode' => 'general'])
+            ->assertRedirect();
+
+        $conversation = AiConversation::query()->firstOrFail();
+        $this->assertNull($conversation->model_name);
+
+        // Model 1 returns 429 (busy), Model 2 returns 503 (unavailable), Model 3 answers 200
+        Http::fake([
+            'https://openrouter.ai/api/v1/chat/completions' => Http::sequence()
+                ->push(['error' => ['message' => 'Model 1 busy']], 429)
+                ->push(['error' => ['message' => 'Model 2 unavailable']], 503)
+                ->push([
+                    'model' => 'model/healthy-fallback:free',
+                    'choices' => [[
+                        'message' => [
+                            'role' => 'assistant',
+                            'content' => 'Berhasil dijawab oleh model fallback ketiga.',
+                        ],
+                    ]],
+                ], 200),
+        ]);
+
+        $this->actingAs($this->owner)
+            ->post(route('ai.send'), [
+                'conversation_id' => $conversation->id,
+                'prompt' => 'Tes fallback otomatis',
+            ])
+            ->assertRedirect(route('ai.index', ['conversation_id' => $conversation->id]))
+            ->assertSessionHasNoErrors();
+
+        $sentModels = [];
+        Http::assertSent(function (HttpRequest $request) use (&$sentModels): bool {
+            $sentModels[] = $request->data()['model'] ?? null;
+
+            return true;
+        });
+
+        $this->assertSame([
+            'model/primary-busy:free',
+            'model/secondary-down:free',
+            'model/healthy-fallback:free',
+        ], $sentModels);
+
+        $assistantMsg = AiMessage::query()->where('role', 'assistant')->firstOrFail();
+        $this->assertSame('model/healthy-fallback:free', $assistantMsg->metadata['model']);
+        $this->assertCount(3, $assistantMsg->metadata['attempted_models']);
+        $this->assertNull($conversation->fresh()->model_name);
+    }
 }

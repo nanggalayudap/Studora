@@ -40,23 +40,28 @@ class AiController extends Controller
             'activeConversation' => $activeConversation,
             'modeOptions' => AiConversation::modeOptions(),
             'presetModels' => OpenRouterService::presetModels(),
+            'fallbackModels' => $openRouter->candidateModels(),
             'activeModel' => $openRouter->activeModel(),
             'aiEnabled' => $aiService->isEnabled(),
             'openRouterConfigured' => $openRouter->isConfigured(),
         ]);
     }
 
-    public function storeConversation(Request $request, OpenRouterService $openRouter): RedirectResponse
+    public function storeConversation(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'assistant_mode' => ['nullable', 'string', Rule::in(array_keys(AiConversation::modeOptions()))],
             'model_name' => ['nullable', 'string', 'max:120'],
         ]);
 
+        $selectedModel = isset($validated['model_name']) && trim($validated['model_name']) !== '' && $validated['model_name'] !== 'auto'
+            ? trim($validated['model_name'])
+            : null;
+
         $conversation = AiConversation::query()->create([
             'title' => 'Percakapan Baru',
             'assistant_mode' => $validated['assistant_mode'] ?? 'general',
-            'model_name' => ! empty($validated['model_name']) ? $validated['model_name'] : $openRouter->activeModel(),
+            'model_name' => $selectedModel,
         ]);
 
         return Redirect::route('ai.index', ['conversation_id' => $conversation->id]);
@@ -65,7 +70,6 @@ class AiController extends Controller
     public function send(
         Request $request,
         StudoraAiService $aiService,
-        OpenRouterService $openRouter,
     ): RedirectResponse {
         $validated = $request->validate([
             'conversation_id' => ['nullable', 'integer', 'exists:ai_conversations,id'],
@@ -74,12 +78,16 @@ class AiController extends Controller
             'prompt' => ['required', 'string', 'max:3000'],
         ]);
 
+        $selectedModel = isset($validated['model_name']) && trim($validated['model_name']) !== '' && $validated['model_name'] !== 'auto'
+            ? trim($validated['model_name'])
+            : null;
+
         $conversation = ! empty($validated['conversation_id'])
             ? AiConversation::query()->findOrFail((int) $validated['conversation_id'])
             : AiConversation::query()->create([
                 'title' => 'Percakapan Baru',
                 'assistant_mode' => $validated['assistant_mode'] ?? 'general',
-                'model_name' => ! empty($validated['model_name']) ? $validated['model_name'] : $openRouter->activeModel(),
+                'model_name' => $selectedModel,
             ]);
 
         if (! empty($validated['assistant_mode']) && $conversation->assistant_mode !== $validated['assistant_mode']) {
@@ -91,7 +99,7 @@ class AiController extends Controller
                 conversation: $conversation,
                 prompt: $validated['prompt'],
                 userId: (int) $request->user()->id,
-                modelOverride: $validated['model_name'] ?? $conversation->model_name,
+                modelOverride: $selectedModel ?? $conversation->model_name,
             );
         } catch (OpenRouterException $e) {
             return Redirect::route('ai.index', ['conversation_id' => $conversation->id])
