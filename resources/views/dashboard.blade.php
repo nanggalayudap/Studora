@@ -39,8 +39,10 @@
 
         <a href="{{ route('practicum.classes') }}" class="block p-4 transition-colors hover:bg-subtle/60">
             <p class="text-xs font-medium text-secondary">Kelas Praktikum</p>
-            <p class="mt-1 text-base font-semibold tabular-nums text-ink">0</p>
-            <p class="mt-0.5 text-xs tabular-nums text-muted">0 penilaian belum lengkap</p>
+            <p class="mt-1 text-base font-semibold tabular-nums text-ink">{{ $practicumSummary['managed_classes_count'] }}</p>
+            <p class="mt-0.5 text-xs tabular-nums {{ $practicumSummary['total_incomplete_cells'] > 0 ? 'text-warning font-medium' : 'text-muted' }}">
+                {{ $practicumSummary['total_incomplete_cells'] }} nilai belum lengkap
+            </p>
         </a>
 
         <a href="{{ route('tasks.index') }}" class="block p-4 transition-colors hover:bg-subtle/60">
@@ -189,12 +191,42 @@
                 </div>
 
                 <div class="p-5">
-                    <x-ui.empty-state
-                        title="Belum ada periode atau kelas praktikum aktif"
-                        description="Setelah modul Practicum tersedia pada Fase 3, kelas yang diampu dan progres input nilai akan muncul di sini."
-                        actionLabel="Overview Praktikum"
-                        :actionHref="route('practicum.overview')"
-                    />
+                    @if ($practicumSummary['class_summaries']->isEmpty())
+                        <x-ui.empty-state
+                            title="Belum ada periode atau kelas praktikum aktif"
+                            description="Buat periode praktikum aktif, mata praktikum, dan kelas untuk memantau kelengkapan penilaian di sini."
+                            actionLabel="Overview Praktikum"
+                            :actionHref="route('practicum.overview')"
+                        />
+                    @else
+                        <div class="divide-y divide-line">
+                            @foreach ($practicumSummary['class_summaries']->take(5) as $item)
+                                @php $cls = $item['class']; @endphp
+                                <div class="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+                                    <div class="min-w-0">
+                                        <a href="{{ route('practicum.classes.show', $cls) }}" class="text-sm font-medium text-ink hover:text-accent hover:underline">
+                                            {{ $cls->name }}
+                                        </a>
+                                        <p class="text-xs text-secondary">
+                                            {{ $cls->subject->name }} &bull;
+                                            <span class="tabular-nums">{{ $item['active_enrollments'] }}</span> praktikan &bull;
+                                            <span class="tabular-nums">{{ $item['filled_cells'] }}/{{ $item['expected_cells'] }}</span> nilai terisi
+                                        </p>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        @if ($item['incomplete_cells'] > 0)
+                                            <x-ui.badge variant="warning">{{ $item['incomplete_cells'] }} kosong</x-ui.badge>
+                                        @elseif ($item['expected_cells'] > 0)
+                                            <x-ui.badge variant="success">Lengkap</x-ui.badge>
+                                        @endif
+                                        <a href="{{ route('practicum.scores', ['class_id' => $cls->id]) }}" class="inline-flex h-7 items-center rounded-md border border-line bg-surface px-2.5 text-xs font-medium text-ink hover:bg-subtle">
+                                            Input Nilai
+                                        </a>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
             </x-ui.card>
         </div>

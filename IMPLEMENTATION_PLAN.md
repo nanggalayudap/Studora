@@ -105,13 +105,15 @@ Empat modul utama:
 - [x] Integrasi widget Academic & Tasks ke Dashboard dan Overview Akademik
 - [x] Unit & Feature tests lengkap untuk seluruh rumus, konflik jadwal, CRUD, dan validasi
 
-### Fase 3 — Practicum Management
-- [ ] Migrations & Models: `practicum_periods`, `practicum_subjects`, `practicum_classes`, `practicants`, `enrollments`, `modules`, `assessments`, `assessment_scores`, `grade_change_logs`
-- [ ] CRUD Periode, Mata Praktikum, Kelas Praktikum
-- [ ] Manajemen Praktikan (NIM unik, input satu per satu & massal manual via tabel/paste, tanpa upload PDF) & Enrollment unik
-- [ ] Modul dinamis (urutan, aktif/arsip) & Assessment dinamis
-- [ ] Matriks Input Nilai (praktikan × assessment, kosong ≠ 0, transaksi DB, indikator unsaved changes, audit `grade_change_logs`)
-- [ ] Feature & Unit tests lengkap
+### Fase 3 — Practicum Management *(Implementasi Selesai — Menunggu Migrasi Supabase Aktif)*
+- [x] Migrations & Models: `practicum_periods`, `practicum_subjects`, `practicum_classes`, `practicants`, `enrollments`, `modules`, `assessments`, `assessment_scores`, `grade_change_logs`
+- [x] Services: `PracticumOverviewService`, `ScoreEntryService`
+- [x] CRUD Periode, Mata Praktikum, Kelas Praktikum (multi-kelas per mata praktikum)
+- [x] Manajemen Praktikan (NIM unik, reuse lintas kelas/periode, input manual satuan & massal multi-row tanpa upload PDF) & Enrollment unik
+- [x] Modul dinamis (urutan naik/turun, aktif/arsip) & Assessment dinamis + salin struktur antarkelas
+- [x] Matriks Input Nilai (`Livewire\Practicum\ScoreMatrix`: kosong ≠ 0, transaksi DB, indikator belum tersimpan, filter kelengkapan, audit `grade_change_logs`)
+- [x] Integrasi Overview Praktikum & Dashboard
+- [x] Unit & Feature tests lengkap Fase 3
 
 ### Fase 4 — Grading, Analytics & Export
 - [ ] Migrations & Models: `grade_configurations`, `grade_weights`, `final_grades`, `adjustment_runs`, `adjustment_results`

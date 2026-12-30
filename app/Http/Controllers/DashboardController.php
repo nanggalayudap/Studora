@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\AppSetting;
 use App\Services\Academic\AcademicSummaryService;
+use App\Services\Practicum\PracticumOverviewService;
 use App\Support\Formatters;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -15,8 +16,11 @@ class DashboardController extends Controller
     /**
      * Display the primary Studora dashboard.
      */
-    public function __invoke(Request $request, AcademicSummaryService $academicSummary): View
-    {
+    public function __invoke(
+        Request $request,
+        AcademicSummaryService $academicSummary,
+        PracticumOverviewService $practicumOverview,
+    ): View {
         $aiEnabled = (bool) AppSetting::getValue('ai_enabled', false);
         $openRouterConfigured = filled(config('services.openrouter.api_key'));
 
@@ -25,6 +29,7 @@ class DashboardController extends Controller
             : collect();
 
         $summary = $academicSummary->dashboardSummary();
+        $practicumSummary = $practicumOverview->summary();
 
         return view('dashboard', [
             'user' => $request->user(),
@@ -34,6 +39,7 @@ class DashboardController extends Controller
             'openRouterConfigured' => $openRouterConfigured,
             'recentActivities' => $recentActivities,
             'summary' => $summary,
+            'practicumSummary' => $practicumSummary,
         ]);
     }
 }

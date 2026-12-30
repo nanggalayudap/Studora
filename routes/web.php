@@ -8,6 +8,13 @@ use App\Http\Controllers\Academic\ScheduleController;
 use App\Http\Controllers\Academic\SemesterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ModulePlaceholderController;
+use App\Http\Controllers\Practicum\ClassController as PracticumClassController;
+use App\Http\Controllers\Practicum\ModuleController as PracticumModuleController;
+use App\Http\Controllers\Practicum\OverviewController as PracticumOverviewController;
+use App\Http\Controllers\Practicum\PeriodController as PracticumPeriodController;
+use App\Http\Controllers\Practicum\PracticantController;
+use App\Http\Controllers\Practicum\ScoreController as PracticumScoreController;
+use App\Http\Controllers\Practicum\SubjectController as PracticumSubjectController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TaskController;
@@ -69,27 +76,48 @@ Route::middleware('auth')->group(function (): void {
         ->name('calendar.index');
 
     Route::prefix('practicum')->name('practicum.')->group(function (): void {
-        Route::get('/overview', [ModulePlaceholderController::class, '__invoke'])
-            ->defaults('module', 'practicum.overview')
-            ->name('overview');
-        Route::get('/periods', [ModulePlaceholderController::class, '__invoke'])
-            ->defaults('module', 'practicum.periods')
-            ->name('periods');
-        Route::get('/subjects', [ModulePlaceholderController::class, '__invoke'])
-            ->defaults('module', 'practicum.subjects')
-            ->name('subjects');
-        Route::get('/classes', [ModulePlaceholderController::class, '__invoke'])
-            ->defaults('module', 'practicum.classes')
-            ->name('classes');
-        Route::get('/practicants', [ModulePlaceholderController::class, '__invoke'])
-            ->defaults('module', 'practicum.practicants')
-            ->name('practicants');
-        Route::get('/modules', [ModulePlaceholderController::class, '__invoke'])
-            ->defaults('module', 'practicum.modules')
-            ->name('modules');
-        Route::get('/scores', [ModulePlaceholderController::class, '__invoke'])
-            ->defaults('module', 'practicum.scores')
-            ->name('scores');
+        Route::get('/overview', PracticumOverviewController::class)->name('overview');
+
+        Route::get('/periods', [PracticumPeriodController::class, 'index'])->name('periods');
+        Route::post('/periods', [PracticumPeriodController::class, 'store'])->name('periods.store');
+        Route::put('/periods/{period}', [PracticumPeriodController::class, 'update'])->name('periods.update');
+        Route::patch('/periods/{period}/archive', [PracticumPeriodController::class, 'archive'])->name('periods.archive');
+        Route::delete('/periods/{period}', [PracticumPeriodController::class, 'destroy'])->name('periods.destroy');
+
+        Route::get('/subjects', [PracticumSubjectController::class, 'index'])->name('subjects');
+        Route::post('/subjects', [PracticumSubjectController::class, 'store'])->name('subjects.store');
+        Route::put('/subjects/{subject}', [PracticumSubjectController::class, 'update'])->name('subjects.update');
+        Route::delete('/subjects/{subject}', [PracticumSubjectController::class, 'destroy'])->name('subjects.destroy');
+
+        Route::get('/classes', [PracticumClassController::class, 'index'])->name('classes');
+        Route::post('/classes', [PracticumClassController::class, 'store'])->name('classes.store');
+        Route::get('/classes/{practicumClass}', [PracticumClassController::class, 'show'])->name('classes.show');
+        Route::put('/classes/{practicumClass}', [PracticumClassController::class, 'update'])->name('classes.update');
+        Route::delete('/classes/{practicumClass}', [PracticumClassController::class, 'destroy'])->name('classes.destroy');
+        Route::post('/classes/{practicumClass}/enroll-existing', [PracticumClassController::class, 'enrollExisting'])->name('classes.enroll-existing');
+        Route::post('/classes/{practicumClass}/enroll-manual', [PracticumClassController::class, 'enrollManual'])->name('classes.enroll-manual');
+        Route::post('/classes/{practicumClass}/bulk-enroll', [PracticumClassController::class, 'bulkEnroll'])->name('classes.bulk-enroll');
+        Route::patch('/enrollments/{enrollment}/status', [PracticumClassController::class, 'updateEnrollmentStatus'])->name('enrollments.status');
+        Route::delete('/enrollments/{enrollment}', [PracticumClassController::class, 'unenroll'])->name('enrollments.destroy');
+
+        Route::get('/practicants', [PracticantController::class, 'index'])->name('practicants');
+        Route::post('/practicants', [PracticantController::class, 'store'])->name('practicants.store');
+        Route::post('/practicants/bulk', [PracticantController::class, 'bulkStore'])->name('practicants.bulk');
+        Route::put('/practicants/{practicant}', [PracticantController::class, 'update'])->name('practicants.update');
+        Route::delete('/practicants/{practicant}', [PracticantController::class, 'destroy'])->name('practicants.destroy');
+
+        Route::get('/modules', [PracticumModuleController::class, 'index'])->name('modules');
+        Route::post('/modules', [PracticumModuleController::class, 'storeModule'])->name('modules.store');
+        Route::put('/modules/{module}', [PracticumModuleController::class, 'updateModule'])->name('modules.update');
+        Route::patch('/modules/{module}/move', [PracticumModuleController::class, 'moveModule'])->name('modules.move');
+        Route::delete('/modules/{module}', [PracticumModuleController::class, 'destroyModule'])->name('modules.destroy');
+        Route::post('/assessments', [PracticumModuleController::class, 'storeAssessment'])->name('assessments.store');
+        Route::put('/assessments/{assessment}', [PracticumModuleController::class, 'updateAssessment'])->name('assessments.update');
+        Route::delete('/assessments/{assessment}', [PracticumModuleController::class, 'destroyAssessment'])->name('assessments.destroy');
+        Route::post('/classes/{practicumClass}/copy-structure', [PracticumModuleController::class, 'copyStructure'])->name('classes.copy-structure');
+
+        Route::get('/scores', [PracticumScoreController::class, 'index'])->name('scores');
+
         Route::get('/analytics', [ModulePlaceholderController::class, '__invoke'])
             ->defaults('module', 'practicum.analytics')
             ->name('analytics');
